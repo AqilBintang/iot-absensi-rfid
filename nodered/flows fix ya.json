@@ -1,0 +1,564 @@
+[
+    {
+        "id": "c91ae41365a6666f",
+        "type": "tab",
+        "label": "Absensi RFID",
+        "disabled": false,
+        "info": ""
+    },
+    {
+        "id": "a6cb30d32cb58c91",
+        "type": "mqtt in",
+        "z": "c91ae41365a6666f",
+        "name": "Terima Scan RFID",
+        "topic": "absensi/+/scan",
+        "qos": "0",
+        "datatype": "json",
+        "broker": "mqtt_broker",
+        "nl": false,
+        "rap": false,
+        "inputs": 0,
+        "x": 160,
+        "y": 120,
+        "wires": [
+            [
+                "c8cc83f30772440b",
+                "190a9bb38bbf831d"
+            ]
+        ]
+    },
+    {
+        "id": "c8cc83f30772440b",
+        "type": "function",
+        "z": "c91ae41365a6666f",
+        "name": "Siapkan Request Cek Siswa",
+        "func": "var uid = msg.payload.uid;\nvar device = msg.payload.device;\nmsg._uid = uid;\nmsg._device = device;\nmsg._topicBalas = 'absensi/' + device + '/respon';\nmsg.method = 'GET';\nmsg.url = 'https://evdewdgpcgsksqbqmrai.supabase.co/rest/v1/siswa?uid_kartu=eq.' + encodeURIComponent(uid) + '&select=*';\nmsg.headers = {\n    'apikey': 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV2ZGV3ZGdwY2dza3NxYnFtcmFpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNDQ3MjIsImV4cCI6MjExMjcyMDcyMn0.f5Ije_Gg0zr7ZiLCmSkDQ9dV_J_fkdIm22TC0nIGgrc',\n    'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV2ZGV3ZGdwY2dza3NxYnFtcmFpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNDQ3MjIsImV4cCI6MjExMjcyMDcyMn0.f5Ije_Gg0zr7ZiLCmSkDQ9dV_J_fkdIm22TC0nIGgrc',\n    'Content-Type': 'application/json'\n};\nreturn msg;",
+        "outputs": 1,
+        "x": 420,
+        "y": 120,
+        "wires": [
+            [
+                "41a4cff1a1770ba2"
+            ]
+        ]
+    },
+    {
+        "id": "41a4cff1a1770ba2",
+        "type": "http request",
+        "z": "c91ae41365a6666f",
+        "name": "GET Siswa dari Supabase",
+        "method": "use",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "",
+        "x": 680,
+        "y": 120,
+        "wires": [
+            [
+                "380e322746b41846",
+                "615edb20e244ccba"
+            ]
+        ]
+    },
+    {
+        "id": "380e322746b41846",
+        "type": "debug",
+        "z": "c91ae41365a6666f",
+        "name": "Debug Raw Response",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 680,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "615edb20e244ccba",
+        "type": "function",
+        "z": "c91ae41365a6666f",
+        "name": "Proses & Simpan Absensi",
+        "func": "try {\n    var payload = msg.payload;\n    var uid = msg._uid;\n    var device = msg._device;\n    var topicBalas = msg._topicBalas;\n    var respon = {};\n\n    if (typeof payload === 'string') {\n        try { payload = JSON.parse(payload); } catch(e) { payload = []; }\n    }\n\n    var rows = Array.isArray(payload) ? payload : [];\n\n    node.warn('statusCode: ' + msg.statusCode);\n    node.warn('rows length: ' + rows.length);\n    node.warn('payload: ' + JSON.stringify(payload));\n\n    if (rows.length === 0) {\n        respon = {status:'tidak_dikenal', uid:uid, pesan:'Kartu tidak terdaftar'};\n        msg.topic = topicBalas;\n        msg.payload = respon;\n        return [msg, null];\n    } else {\n        var siswa = rows[0];\n        respon = {status:'ok', nama:siswa.nama, uid:uid, pesan:'Absensi berhasil'};\n\n        var insertMsg = {\n            _topicBalas: topicBalas,\n            _respon: respon,\n            method: 'POST',\n            url: 'https://evdewdgpcgsksqbqmrai.supabase.co/rest/v1/absensi',\n            headers: {\n                'apikey': 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV2ZGV3ZGdwY2dza3NxYnFtcmFpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNDQ3MjIsImV4cCI6MjExMjcyMDcyMn0.f5Ije_Gg0zr7ZiLCmSkDQ9dV_J_fkdIm22TC0nIGgrc',\n                'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV2ZGV3ZGdwY2dza3NxYnFtcmFpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNDQ3MjIsImV4cCI6MjExMjcyMDcyMn0.f5Ije_Gg0zr7ZiLCmSkDQ9dV_J_fkdIm22TC0nIGgrc',\n                'Content-Type': 'application/json',\n                'Prefer': 'return=minimal'\n            },\n            payload: {\n                uid_kartu: uid,\n                nama: siswa.nama,\n                kelas: siswa.kelas || null,\n                status: 'hadir'\n            }\n        };\n        return [null, insertMsg];\n    }\n} catch(e) {\n    node.error('Error: ' + e.message, msg);\n    return [null, null];\n}",
+        "outputs": 2,
+        "x": 960,
+        "y": 120,
+        "wires": [
+            [
+                "85f2e4f84f080caf",
+                "4b9c9da975138356"
+            ],
+            [
+                "ae3878b32dfc58a7"
+            ]
+        ]
+    },
+    {
+        "id": "ae3878b32dfc58a7",
+        "type": "http request",
+        "z": "c91ae41365a6666f",
+        "name": "POST Absensi ke Supabase",
+        "method": "use",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "",
+        "x": 960,
+        "y": 300,
+        "wires": [
+            [
+                "62efa1ea7340d133",
+                "50dc3c7f8ce0b025"
+            ]
+        ]
+    },
+    {
+        "id": "50dc3c7f8ce0b025",
+        "type": "debug",
+        "z": "c91ae41365a6666f",
+        "name": "Debug Insert Response",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 960,
+        "y": 380,
+        "wires": []
+    },
+    {
+        "id": "62efa1ea7340d133",
+        "type": "function",
+        "z": "c91ae41365a6666f",
+        "name": "Kirim Respon MQTT",
+        "func": "msg.topic = msg._topicBalas;\nmsg.payload = msg._respon;\nreturn msg;",
+        "outputs": 1,
+        "x": 1200,
+        "y": 300,
+        "wires": [
+            [
+                "85f2e4f84f080caf",
+                "4b9c9da975138356"
+            ]
+        ]
+    },
+    {
+        "id": "85f2e4f84f080caf",
+        "type": "mqtt out",
+        "z": "c91ae41365a6666f",
+        "name": "Kirim Balasan",
+        "topic": "",
+        "qos": "0",
+        "retain": "false",
+        "broker": "mqtt_broker",
+        "x": 1420,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "id": "4b9c9da975138356",
+        "type": "debug",
+        "z": "c91ae41365a6666f",
+        "name": "Debug Output",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1420,
+        "y": 240,
+        "wires": []
+    },
+    {
+        "id": "b1e41bb783129d84",
+        "type": "inject",
+        "z": "c91ae41365a6666f",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"uid\":\"ABCD1234\",\"device\":\"esp32_1\"}",
+        "payloadType": "json",
+        "x": 170,
+        "y": 220,
+        "wires": [
+            [
+                "c8cc83f30772440b"
+            ]
+        ]
+    },
+    {
+        "id": "190a9bb38bbf831d",
+        "type": "link out",
+        "z": "c91ae41365a6666f",
+        "name": "Kirim UID ke Mode Daftar",
+        "links": [
+            "fd595a2fab00f549"
+        ],
+        "x": 160,
+        "y": 460,
+        "wires": []
+    },
+    {
+        "id": "fd595a2fab00f549",
+        "type": "link in",
+        "z": "c91ae41365a6666f",
+        "name": "Terima UID dari Scan",
+        "links": [
+            "190a9bb38bbf831d"
+        ],
+        "x": 160,
+        "y": 700,
+        "wires": [
+            [
+                "a58038c1fd9fccc0"
+            ]
+        ]
+    },
+    {
+        "id": "736b9c34f392acd0",
+        "type": "function",
+        "z": "c91ae41365a6666f",
+        "name": "Simpan Input Sementara",
+        "func": "if (msg.topic === 'nama') {\n    flow.set('reg_nama', msg.payload);\n} else if (msg.topic === 'kelas') {\n    flow.set('reg_kelas', msg.payload);\n}\nreturn null;",
+        "outputs": 1,
+        "x": 700,
+        "y": 550,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "9c65ec0f382acc0f",
+        "type": "function",
+        "z": "c91ae41365a6666f",
+        "name": "Aktifkan Mode Daftar",
+        "func": "flow.set('mode_daftar', true);\nmsg.payload = '⏳ Silakan tempelkan kartu ke ESP32...';\nreturn msg;",
+        "outputs": 1,
+        "x": 700,
+        "y": 640,
+        "wires": [
+            [
+                "932be09af451249d"
+            ]
+        ]
+    },
+    {
+        "id": "a58038c1fd9fccc0",
+        "type": "function",
+        "z": "c91ae41365a6666f",
+        "name": "Cek Mode Daftar",
+        "func": "var modeDaftar = flow.get('mode_daftar') || false;\nvar nama = flow.get('reg_nama') || '';\nvar kelas = flow.get('reg_kelas') || '';\nvar uid = msg.payload.uid;\n\nif (!modeDaftar) return null;\nif (!nama || nama.trim() === '') {\n    node.warn('Nama belum diisi');\n    return null;\n}\n\nflow.set('mode_daftar', false);\nflow.set('reg_nama', '');\nflow.set('reg_kelas', '');\n\nmsg.method = 'POST';\nmsg.url = 'https://evdewdgpcgsksqbqmrai.supabase.co/rest/v1/siswa';\nmsg.headers = {\n    'apikey': 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV2ZGV3ZGdwY2dza3NxYnFtcmFpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNDQ3MjIsImV4cCI6MjExMjcyMDcyMn0.f5Ije_Gg0zr7ZiLCmSkDQ9dV_J_fkdIm22TC0nIGgrc',\n    'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV2ZGV3ZGdwY2dza3NxYnFtcmFpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNDQ3MjIsImV4cCI6MjExMjcyMDcyMn0.f5Ije_Gg0zr7ZiLCmSkDQ9dV_J_fkdIm22TC0nIGgrc',\n    'Content-Type': 'application/json',\n    'Prefer': 'return=minimal'\n};\nmsg.payload = {\n    uid_kartu: uid,\n    nama: nama.trim(),\n    kelas: kelas.trim() || null\n};\nmsg._uid_daftar = uid;\nmsg._nama_daftar = nama.trim();\nreturn msg;",
+        "outputs": 1,
+        "x": 420,
+        "y": 700,
+        "wires": [
+            [
+                "a1e831831287ef69"
+            ]
+        ]
+    },
+    {
+        "id": "a1e831831287ef69",
+        "type": "http request",
+        "z": "c91ae41365a6666f",
+        "name": "POST Siswa ke Supabase",
+        "method": "use",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "",
+        "x": 680,
+        "y": 700,
+        "wires": [
+            [
+                "47ce5edbf2aeaf6d"
+            ]
+        ]
+    },
+    {
+        "id": "47ce5edbf2aeaf6d",
+        "type": "function",
+        "z": "c91ae41365a6666f",
+        "name": "Hasil Pendaftaran",
+        "func": "var code = msg.statusCode;\nif (code === 201) {\n    msg.payload = '✅ Berhasil! ' + msg._nama_daftar + ' (' + msg._uid_daftar + ') terdaftar.';\n} else if (code === 409) {\n    msg.payload = '⚠️ Kartu sudah terdaftar.';\n} else {\n    msg.payload = '❌ Gagal daftar. Status: ' + code;\n}\nreturn msg;",
+        "outputs": 1,
+        "x": 920,
+        "y": 700,
+        "wires": [
+            [
+                "932be09af451249d"
+            ]
+        ]
+    },
+    {
+        "id": "808b26a2908ebabc",
+        "type": "function",
+        "z": "c91ae41365a6666f",
+        "name": "Set Header GET Siswa",
+        "func": "msg.headers = {\n    'apikey': 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV2ZGV3ZGdwY2dza3NxYnFtcmFpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNDQ3MjIsImV4cCI6MjExMjcyMDcyMn0.f5Ije_Gg0zr7ZiLCmSkDQ9dV_J_fkdIm22TC0nIGgrc',\n    'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV2ZGV3ZGdwY2dza3NxYnFtcmFpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNDQ3MjIsImV4cCI6MjExMjcyMDcyMn0.f5Ije_Gg0zr7ZiLCmSkDQ9dV_J_fkdIm22TC0nIGgrc'\n};\nreturn msg;",
+        "outputs": 1,
+        "x": 420,
+        "y": 800,
+        "wires": [
+            [
+                "924938aaea5c98e3"
+            ]
+        ]
+    },
+    {
+        "id": "924938aaea5c98e3",
+        "type": "http request",
+        "z": "c91ae41365a6666f",
+        "name": "GET Semua Siswa",
+        "method": "GET",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "https://evdewdgpcgsksqbqmrai.supabase.co/rest/v1/siswa?select=*&order=nama.asc",
+        "x": 660,
+        "y": 800,
+        "wires": [
+            [
+                "f8f76e38fee5ce20"
+            ]
+        ]
+    },
+    {
+        "id": "f8f76e38fee5ce20",
+        "type": "function",
+        "z": "c91ae41365a6666f",
+        "name": "Format Tabel Siswa",
+        "func": "var rows = msg.payload;\nif (!Array.isArray(rows) || rows.length === 0) {\n    msg.payload = '<p>Belum ada siswa terdaftar.</p>';\n    return msg;\n}\nvar html = '<table style=\"width:100%;border-collapse:collapse;font-size:14px\">';\nhtml += '<tr style=\"background:#1976D2;color:white\">';\nhtml += '<th style=\"padding:8px;text-align:left\">No</th>';\nhtml += '<th style=\"padding:8px;text-align:left\">Nama</th>';\nhtml += '<th style=\"padding:8px;text-align:left\">Kelas</th>';\nhtml += '<th style=\"padding:8px;text-align:left\">UID Kartu</th>';\nhtml += '</tr>';\nrows.forEach(function(s, i) {\n    var bg = i % 2 === 0 ? '#f9f9f9' : '#ffffff';\n    html += '<tr style=\"background:' + bg + '\">';\n    html += '<td style=\"padding:8px;border-bottom:1px solid #ddd\">' + (i+1) + '</td>';\n    html += '<td style=\"padding:8px;border-bottom:1px solid #ddd\">' + (s.nama || '-') + '</td>';\n    html += '<td style=\"padding:8px;border-bottom:1px solid #ddd\">' + (s.kelas || '-') + '</td>';\n    html += '<td style=\"padding:8px;border-bottom:1px solid #ddd;font-family:monospace\">' + (s.uid_kartu || '-') + '</td>';\n    html += '</tr>';\n});\nhtml += '</table>';\nmsg.payload = html;\nreturn msg;",
+        "outputs": 1,
+        "x": 900,
+        "y": 800,
+        "wires": [
+            [
+                "048b6b739c3a4ce5"
+            ]
+        ]
+    },
+    {
+        "id": "673f38b26d78c38e",
+        "type": "ui_button",
+        "z": "c91ae41365a6666f",
+        "name": "Tombol Daftar",
+        "group": "5fed52cbc1f3da17",
+        "order": 3,
+        "width": "6",
+        "height": "1",
+        "passthru": false,
+        "label": "Aktifkan Mode Daftar — Lalu Scan Kartu",
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "#2196F3",
+        "className": "",
+        "icon": "",
+        "payload": "true",
+        "payloadType": "bool",
+        "topic": "",
+        "topicType": "str",
+        "x": 440,
+        "y": 640,
+        "wires": [
+            [
+                "9c65ec0f382acc0f"
+            ]
+        ]
+    },
+    {
+        "id": "146bbaa16031fbf3",
+        "type": "ui_button",
+        "z": "c91ae41365a6666f",
+        "d": true,
+        "name": "Refresh Daftar Siswa",
+        "group": "5fed52cbc1f3da17",
+        "order": 1,
+        "width": "3",
+        "height": "1",
+        "passthru": false,
+        "label": "🔄 Refresh Data Siswa",
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "#4CAF50",
+        "className": "",
+        "icon": "",
+        "payload": "",
+        "payloadType": "str",
+        "topic": "",
+        "topicType": "str",
+        "x": 160,
+        "y": 800,
+        "wires": [
+            [
+                "808b26a2908ebabc"
+            ]
+        ]
+    },
+    {
+        "id": "3a5511d1016bbafa",
+        "type": "ui_text_input",
+        "z": "c91ae41365a6666f",
+        "name": "Input Nama",
+        "label": "Nama Siswa",
+        "tooltip": "",
+        "group": "5fed52cbc1f3da17",
+        "order": 1,
+        "width": "6",
+        "height": "1",
+        "passthru": true,
+        "mode": "text",
+        "delay": 300,
+        "topic": "nama",
+        "sendOnBlur": true,
+        "className": "",
+        "topicType": "str",
+        "x": 440,
+        "y": 520,
+        "wires": [
+            [
+                "736b9c34f392acd0"
+            ]
+        ]
+    },
+    {
+        "id": "b68af08b8fb305ee",
+        "type": "ui_text_input",
+        "z": "c91ae41365a6666f",
+        "name": "Input Kelas",
+        "label": "Kelas",
+        "tooltip": "",
+        "group": "5fed52cbc1f3da17",
+        "order": 2,
+        "width": "6",
+        "height": "1",
+        "passthru": true,
+        "mode": "text",
+        "delay": 300,
+        "topic": "kelas",
+        "sendOnBlur": true,
+        "className": "",
+        "topicType": "str",
+        "x": 440,
+        "y": 580,
+        "wires": [
+            [
+                "736b9c34f392acd0"
+            ]
+        ]
+    },
+    {
+        "id": "932be09af451249d",
+        "type": "ui_text",
+        "z": "c91ae41365a6666f",
+        "group": "5fed52cbc1f3da17",
+        "order": 1,
+        "width": "6",
+        "height": "2",
+        "name": "Status Pendaftaran",
+        "label": "",
+        "format": "{{msg.payload}}",
+        "layout": "row-left",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": "",
+        "color": "#000000",
+        "x": 960,
+        "y": 640,
+        "wires": []
+    },
+    {
+        "id": "048b6b739c3a4ce5",
+        "type": "ui_template",
+        "z": "c91ae41365a6666f",
+        "group": "5fed52cbc1f3da17",
+        "name": "Tabel Siswa",
+        "order": 2,
+        "width": "12",
+        "height": "8",
+        "format": "<div ng-bind-html=\"msg.payload\"></div>",
+        "storeOutMessages": true,
+        "fwdInMessages": true,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 1100,
+        "y": 800,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "mqtt_broker",
+        "type": "mqtt-broker",
+        "name": "Mosquitto Lokal",
+        "broker": "127.0.0.1",
+        "port": "1883",
+        "clientid": "nodered",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": 4,
+        "keepalive": 15,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "5fed52cbc1f3da17",
+        "type": "ui_group",
+        "name": "Absensi RFID",
+        "tab": "ad1527e7896b3ecd",
+        "order": 4,
+        "disp": true,
+        "width": 6,
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "ad1527e7896b3ecd",
+        "type": "ui_tab",
+        "name": "Absensi RFID",
+        "icon": "dashboard",
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "8ed648f891e67999",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-dashboard": "3.6.6"
+        }
+    }
+]

@@ -1,0 +1,908 @@
+[
+    {
+        "id":  "tab_settings",
+        "type":  "tab",
+        "label":  "Pengaturan",
+        "disabled":  false,
+        "info":  ""
+    },
+    {
+        "id":  "tab_absensi",
+        "type":  "tab",
+        "label":  "Absensi",
+        "disabled":  false,
+        "info":  ""
+    },
+    {
+        "id":  "tab_kartu",
+        "type":  "tab",
+        "label":  "Kelola Kartu",
+        "disabled":  false,
+        "info":  ""
+    },
+    {
+        "id":  "tab_histori",
+        "type":  "tab",
+        "label":  "Histori",
+        "disabled":  false,
+        "info":  ""
+    },
+    {
+        "id":  "mqtt_broker",
+        "type":  "mqtt-broker",
+        "name":  "Mosquitto Lokal",
+        "broker":  "127.0.0.1",
+        "port":  "1883",
+        "clientid":  "nodered",
+        "autoConnect":  true,
+        "usetls":  false,
+        "protocolVersion":  4,
+        "keepalive":  15,
+        "cleansession":  true,
+        "username":  "nodered_user"
+    },
+    {
+        "id":  "ui_tab_settings",
+        "type":  "ui_tab",
+        "name":  "Pengaturan",
+        "icon":  "settings",
+        "disabled":  false,
+        "hidden":  false
+    },
+    {
+        "id":  "ui_group_settings",
+        "type":  "ui_group",
+        "name":  "Konfigurasi Jam Absensi",
+        "tab":  "ui_tab_settings",
+        "order":  1,
+        "disp":  true,
+        "width":  12,
+        "collapse":  false
+    },
+    {
+        "id":  "ui_tab_absensi",
+        "type":  "ui_tab",
+        "name":  "Absensi",
+        "icon":  "how_to_reg",
+        "disabled":  false,
+        "hidden":  false
+    },
+    {
+        "id":  "ui_group_scan",
+        "type":  "ui_group",
+        "name":  "Scan Terakhir",
+        "tab":  "ui_tab_absensi",
+        "order":  1,
+        "disp":  true,
+        "width":  12,
+        "collapse":  false
+    },
+    {
+        "id":  "ui_group_rekap",
+        "type":  "ui_group",
+        "name":  "Rekap Hari Ini",
+        "tab":  "ui_tab_absensi",
+        "order":  2,
+        "disp":  true,
+        "width":  12,
+        "collapse":  false
+    },
+    {
+        "id":  "ui_tab_kartu",
+        "type":  "ui_tab",
+        "name":  "Kelola Kartu",
+        "icon":  "credit_card",
+        "disabled":  false,
+        "hidden":  false
+    },
+    {
+        "id":  "ui_group_form_kartu",
+        "type":  "ui_group",
+        "name":  "Tambah Siswa Baru",
+        "tab":  "ui_tab_kartu",
+        "order":  1,
+        "disp":  true,
+        "width":  12,
+        "collapse":  false
+    },
+    {
+        "id":  "ui_group_daftar_siswa",
+        "type":  "ui_group",
+        "name":  "Daftar Siswa",
+        "tab":  "ui_tab_kartu",
+        "order":  2,
+        "disp":  true,
+        "width":  12,
+        "collapse":  false
+    },
+    {
+        "id":  "ui_tab_histori",
+        "type":  "ui_tab",
+        "name":  "Histori",
+        "icon":  "history",
+        "disabled":  false,
+        "hidden":  false
+    },
+    {
+        "id":  "ui_group_histori",
+        "type":  "ui_group",
+        "name":  "Histori Absensi",
+        "tab":  "ui_tab_histori",
+        "order":  1,
+        "disp":  true,
+        "width":  12,
+        "collapse":  false
+    },
+    {
+        "id":  "inject_init",
+        "type":  "inject",
+        "z":  "tab_settings",
+        "name":  "Init Settings",
+        "props":  [
+                      {
+                          "p":  "payload"
+                      }
+                  ],
+        "repeat":  "",
+        "crontab":  "",
+        "once":  true,
+        "onceDelay":  0.5,
+        "payload":  "",
+        "payloadType":  "str",
+        "x":  140,
+        "y":  60,
+        "wires":  [
+                      [
+                          "fn_init_settings"
+                      ]
+                  ]
+    },
+    {
+        "id":  "fn_init_settings",
+        "type":  "function",
+        "z":  "tab_settings",
+        "name":  "Init Default Settings",
+        "func":  "if (!flow.get(\u0027jam_masuk\u0027))   flow.set(\u0027jam_masuk\u0027,   \u002707:00\u0027);\nif (!flow.get(\u0027batas_telat\u0027)) flow.set(\u0027batas_telat\u0027, \u002707:30\u0027);\nif (!flow.get(\u0027jam_keluar\u0027))  flow.set(\u0027jam_keluar\u0027,  \u002714:00\u0027);\nreturn null;",
+        "outputs":  1,
+        "x":  340,
+        "y":  60,
+        "wires":  [
+                      [
+
+                      ]
+                  ]
+    },
+    {
+        "id":  "ui_settings_panel",
+        "type":  "ui_template",
+        "z":  "tab_settings",
+        "group":  "ui_group_settings",
+        "name":  "Panel Pengaturan",
+        "order":  1,
+        "width":  12,
+        "height":  11,
+        "format":  "\u003cstyle\u003e\n.abs-card {\n  background: #fff;\n  border-radius: 10px;\n  box-shadow: 0 2px 8px rgba(0,0,0,0.08);\n  padding: 20px 24px;\n  margin-bottom: 16px;\n}\n.abs-card h3 {\n  margin: 0 0 16px;\n  font-size: 15px;\n  font-weight: 600;\n  color: #0D47A1;\n  border-bottom: 2px solid #E3F2FD;\n  padding-bottom: 8px;\n}\n.abs-row {\n  display: flex;\n  gap: 16px;\n  flex-wrap: wrap;\n  margin-bottom: 12px;\n}\n.abs-field {\n  flex: 1;\n  min-width: 160px;\n}\n.abs-field label {\n  display: block;\n  font-size: 12px;\n  font-weight: 600;\n  color: #666;\n  margin-bottom: 6px;\n  text-transform: uppercase;\n  letter-spacing: .5px;\n}\n.abs-field input {\n  width: 100%;\n  padding: 10px 12px;\n  border: 1.5px solid #BBDEFB;\n  border-radius: 6px;\n  font-size: 15px;\n  color: #1a1a1a;\n  background: #F8FEFF;\n  box-sizing: border-box;\n  transition: border .2s;\n}\n.abs-field input:focus {\n  outline: none;\n  border-color: #0D47A1;\n  background: #fff;\n}\n.abs-btn {\n  padding: 10px 24px;\n  border: none;\n  border-radius: 6px;\n  font-size: 14px;\n  font-weight: 600;\n  cursor: pointer;\n  transition: background .2s, transform .1s;\n}\n.abs-btn:active { transform: scale(.97); }\n.abs-btn-primary { background: #0D47A1; color: #fff; }\n.abs-btn-primary:hover { background: #1565C0; }\n.abs-status {\n  margin-top: 12px;\n  padding: 10px 14px;\n  border-radius: 6px;\n  font-size: 13px;\n  background: #E8F5E9;\n  color: #2E7D32;\n  display: none;\n}\n.abs-status.show { display: block; }\n.abs-info-box {\n  background: #E3F2FD;\n  border-left: 4px solid #0D47A1;\n  border-radius: 0 6px 6px 0;\n  padding: 12px 16px;\n  font-size: 13px;\n  color: #0D47A1;\n  margin-top: 8px;\n}\n\u003c/style\u003e\n\n\u003cdiv class=\"abs-card\"\u003e\n  \u003ch3\u003eJam Absensi\u003c/h3\u003e\n  \u003cdiv class=\"abs-row\"\u003e\n    \u003cdiv class=\"abs-field\"\u003e\n      \u003clabel\u003eJam Masuk\u003c/label\u003e\n      \u003cinput type=\"time\" id=\"inp_masuk\" ng-init=\"inp_masuk=msg.jam_masuk||\u002707:00\u0027\" ng-model=\"inp_masuk\"\u003e\n    \u003c/div\u003e\n    \u003cdiv class=\"abs-field\"\u003e\n      \u003clabel\u003eBatas Telat\u003c/label\u003e\n      \u003cinput type=\"time\" id=\"inp_telat\" ng-init=\"inp_telat=msg.batas_telat||\u002707:30\u0027\" ng-model=\"inp_telat\"\u003e\n    \u003c/div\u003e\n    \u003cdiv class=\"abs-field\"\u003e\n      \u003clabel\u003eJam Keluar\u003c/label\u003e\n      \u003cinput type=\"time\" id=\"inp_keluar\" ng-init=\"inp_keluar=msg.jam_keluar||\u002714:00\u0027\" ng-model=\"inp_keluar\"\u003e\n    \u003c/div\u003e\n  \u003c/div\u003e\n  \u003cbutton class=\"abs-btn abs-btn-primary\" ng-click=\"send({payload: {jam_masuk: inp_masuk, batas_telat: inp_telat, jam_keluar: inp_keluar}, topic: \u0027save_settings\u0027})\"\u003e\n    Simpan Pengaturan\n  \u003c/button\u003e\n  \u003cdiv class=\"abs-status show\" id=\"status_settings\"\u003e{{msg.payload}}\u003c/div\u003e\n\u003c/div\u003e\n\n\u003cdiv class=\"abs-info-box\"\u003e\n  \u003cb\u003eKeterangan Status Absensi:\u003c/b\u003e\u003cbr\u003e\n  \u003cb\u003eTepat Waktu\u003c/b\u003e = scan masuk sebelum/tepat Jam Masuk \u0026nbsp;|\u0026nbsp;\n  \u003cb\u003eTelat\u003c/b\u003e = scan antara Jam Masuk s/d Batas Telat \u0026nbsp;|\u0026nbsp;\n  \u003cb\u003eKeluar\u003c/b\u003e = scan setelah Jam Keluar\n\u003c/div\u003e",
+        "storeOutMessages":  true,
+        "fwdInMessages":  true,
+        "resendOnRefresh":  true,
+        "templateScope":  "local",
+        "x":  340,
+        "y":  160,
+        "wires":  [
+                      [
+                          "fn_save_settings"
+                      ]
+                  ]
+    },
+    {
+        "id":  "fn_save_settings",
+        "type":  "function",
+        "z":  "tab_settings",
+        "name":  "Simpan Settings",
+        "func":  "if (!msg.payload || msg.topic !== \u0027save_settings\u0027) return null;\nvar p = msg.payload;\nvar timeRe = /^\\d{2}:\\d{2}$/;\nif (!timeRe.test(p.jam_masuk) || !timeRe.test(p.batas_telat) || !timeRe.test(p.jam_keluar)) {\n    msg.payload = \u0027Format jam tidak valid (gunakan HH:MM)\u0027;\n    return msg;\n}\nflow.set(\u0027jam_masuk\u0027,   p.jam_masuk);\nflow.set(\u0027batas_telat\u0027, p.batas_telat);\nflow.set(\u0027jam_keluar\u0027,  p.jam_keluar);\nmsg.payload = \u0027Pengaturan disimpan: Masuk \u0027 + p.jam_masuk + \u0027 | Telat \u0027 + p.batas_telat + \u0027 | Keluar \u0027 + p.jam_keluar;\nmsg.jam_masuk   = p.jam_masuk;\nmsg.batas_telat = p.batas_telat;\nmsg.jam_keluar  = p.jam_keluar;\nreturn msg;",
+        "outputs":  1,
+        "x":  580,
+        "y":  160,
+        "wires":  [
+                      [
+                          "ui_settings_panel"
+                      ]
+                  ]
+    },
+    {
+        "id":  "mqtt_scan_in",
+        "type":  "mqtt in",
+        "z":  "tab_absensi",
+        "name":  "Terima Scan RFID",
+        "topic":  "absensi/+/scan",
+        "qos":  "0",
+        "datatype":  "json",
+        "broker":  "mqtt_broker",
+        "x":  140,
+        "y":  80,
+        "wires":  [
+                      [
+                          "fn_route_scan"
+                      ]
+                  ]
+    },
+    {
+        "id":  "fn_route_scan",
+        "type":  "function",
+        "z":  "tab_absensi",
+        "name":  "Route Scan",
+        "func":  "var uid    = msg.payload.uid;\nvar device = msg.payload.device;\nif (!uid || !device) return null;\nmsg._uid    = uid;\nmsg._device = device;\nmsg._topicBalas = \u0027absensi/\u0027 + device + \u0027/respon\u0027;\nvar modeGanti  = flow.get(\u0027mode_ganti_kartu\u0027) || false;\nvar modeDaftar = flow.get(\u0027mode_daftar\u0027)      || false;\nif (modeGanti || modeDaftar) return [null, msg];\nreturn [msg, null];",
+        "outputs":  2,
+        "x":  340,
+        "y":  80,
+        "wires":  [
+                      [
+                          "fn_cek_absensi"
+                      ],
+                      [
+                          "link_out_kartu"
+                      ]
+                  ]
+    },
+    {
+        "id":  "link_out_kartu",
+        "type":  "link out",
+        "z":  "tab_absensi",
+        "name":  "Ke Tab Kartu",
+        "links":  [
+                      "link_in_kartu"
+                  ],
+        "x":  540,
+        "y":  160,
+        "wires":  [
+
+                  ]
+    },
+    {
+        "id":  "fn_cek_absensi",
+        "type":  "function",
+        "z":  "tab_absensi",
+        "name":  "Cek Waktu \u0026 Siapkan Query",
+        "func":  "var uid    = msg._uid;\nvar jamMasuk   = flow.get(\u0027jam_masuk\u0027)   || \u002707:00\u0027;\nvar batasTelat = flow.get(\u0027batas_telat\u0027) || \u002707:30\u0027;\nvar jamKeluar  = flow.get(\u0027jam_keluar\u0027)  || \u002714:00\u0027;\nvar now  = new Date();\nvar hhmm = (\u00270\u0027+now.getHours()).slice(-2) + \u0027:\u0027 + (\u00270\u0027+now.getMinutes()).slice(-2);\nvar tipe, status;\nif (hhmm \u003c jamKeluar) {\n    tipe   = \u0027masuk\u0027;\n    status = hhmm \u003c= jamMasuk ? \u0027tepat_waktu\u0027 : \u0027telat\u0027;\n} else {\n    tipe   = \u0027keluar\u0027;\n    status = \u0027hadir\u0027;\n}\nmsg._tipe   = tipe;\nmsg._status = status;\nmsg._waktu  = now.toISOString();\nvar API = \u0027eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV2ZGV3ZGdwY2dza3NxYnFtcmFpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNDQ3MjIsImV4cCI6MjExMjcyMDcyMn0.f5Ije_Gg0zr7ZiLCmSkDQ9dV_J_fkdIm22TC0nIGgrc\u0027;\nmsg.method  = \u0027GET\u0027;\nmsg.url     = \u0027https://evdewdgpcgsksqbqmrai.supabase.co/rest/v1/siswa?uid_kartu=eq.\u0027 + encodeURIComponent(uid) + \u0027\u0026select=*\u0027;\nmsg.headers = { \u0027apikey\u0027: API, \u0027Authorization\u0027: \u0027Bearer \u0027 + API, \u0027Content-Type\u0027: \u0027application/json\u0027 };\nreturn msg;",
+        "outputs":  1,
+        "x":  560,
+        "y":  80,
+        "wires":  [
+                      [
+                          "http_get_siswa"
+                      ]
+                  ]
+    },
+    {
+        "id":  "http_get_siswa",
+        "type":  "http request",
+        "z":  "tab_absensi",
+        "name":  "GET Siswa",
+        "method":  "use",
+        "ret":  "obj",
+        "paytoqs":  "ignore",
+        "url":  "",
+        "x":  760,
+        "y":  80,
+        "wires":  [
+                      [
+                          "fn_proses_absensi"
+                      ]
+                  ]
+    },
+    {
+        "id":  "fn_proses_absensi",
+        "type":  "function",
+        "z":  "tab_absensi",
+        "name":  "Proses Absensi",
+        "func":  "var rows   = Array.isArray(msg.payload) ? msg.payload : [];\nvar uid    = msg._uid;\nvar device = msg._device;\nvar tipe   = msg._tipe;\nvar status = msg._status;\nvar waktu  = msg._waktu;\nvar topicBalas = msg._topicBalas;\nvar API = \u0027eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV2ZGV3ZGdwY2dza3NxYnFtcmFpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNDQ3MjIsImV4cCI6MjExMjcyMDcyMn0.f5Ije_Gg0zr7ZiLCmSkDQ9dV_J_fkdIm22TC0nIGgrc\u0027;\nif (rows.length === 0) {\n    var resp = { status: \u0027tidak_dikenal\u0027, uid: uid, pesan: \u0027Kartu tidak terdaftar\u0027 };\n    node.send([{ topic: topicBalas, payload: resp, _scanResult: resp }, null]);\n    return null;\n}\nvar siswa = rows[0];\nmsg._siswa = siswa;\nvar today = waktu.substring(0,10);\nmsg.method  = \u0027GET\u0027;\nmsg.url     = \u0027https://evdewdgpcgsksqbqmrai.supabase.co/rest/v1/absensi?uid_kartu=eq.\u0027 + encodeURIComponent(uid) + \u0027\u0026tipe=eq.\u0027 + tipe + \u0027\u0026waktu=gte.\u0027 + today + \u0027T00:00:00\u0026waktu=lte.\u0027 + today + \u0027T23:59:59\u0026select=id\u0026limit=1\u0027;\nmsg.headers = { \u0027apikey\u0027: API, \u0027Authorization\u0027: \u0027Bearer \u0027 + API };\nreturn [null, msg];",
+        "outputs":  2,
+        "x":  960,
+        "y":  80,
+        "wires":  [
+                      [
+                          "fn_update_ui_scan",
+                          "mqtt_balas"
+                      ],
+                      [
+                          "fn_cek_duplikat"
+                      ]
+                  ]
+    },
+    {
+        "id":  "fn_cek_duplikat",
+        "type":  "function",
+        "z":  "tab_absensi",
+        "name":  "Cek Duplikat",
+        "func":  "var rows   = Array.isArray(msg.payload) ? msg.payload : [];\nvar siswa  = msg._siswa;\nvar uid    = msg._uid;\nvar tipe   = msg._tipe;\nvar status = msg._status;\nvar waktu  = msg._waktu;\nvar topicBalas = msg._topicBalas;\nvar API = \u0027eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV2ZGV3ZGdwY2dza3NxYnFtcmFpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNDQ3MjIsImV4cCI6MjExMjcyMDcyMn0.f5Ije_Gg0zr7ZiLCmSkDQ9dV_J_fkdIm22TC0nIGgrc\u0027;\nif (rows.length \u003e 0) {\n    var resp = { status: \u0027duplikat\u0027, nama: siswa.nama, pesan: \u0027Sudah absen \u0027 + tipe + \u0027 hari ini\u0027 };\n    node.send([{ topic: topicBalas, payload: resp, _scanResult: resp }, null]);\n    return null;\n}\nvar insertMsg = {\n    _topicBalas: topicBalas,\n    _siswa:  siswa,\n    _tipe:   tipe,\n    _status: status,\n    method:  \u0027POST\u0027,\n    url:     \u0027https://evdewdgpcgsksqbqmrai.supabase.co/rest/v1/absensi\u0027,\n    headers: { \u0027apikey\u0027: API, \u0027Authorization\u0027: \u0027Bearer \u0027 + API, \u0027Content-Type\u0027: \u0027application/json\u0027, \u0027Prefer\u0027: \u0027return=minimal\u0027 },\n    payload: { uid_kartu: uid, nama: siswa.nama, kelas: siswa.kelas||null, status: status, tipe: tipe, waktu: waktu }\n};\nreturn [null, insertMsg];",
+        "outputs":  2,
+        "x":  1180,
+        "y":  80,
+        "wires":  [
+                      [
+                          "fn_update_ui_scan",
+                          "mqtt_balas"
+                      ],
+                      [
+                          "http_insert_absensi"
+                      ]
+                  ]
+    },
+    {
+        "id":  "http_insert_absensi",
+        "type":  "http request",
+        "z":  "tab_absensi",
+        "name":  "POST Absensi",
+        "method":  "use",
+        "ret":  "obj",
+        "paytoqs":  "ignore",
+        "url":  "",
+        "x":  1180,
+        "y":  180,
+        "wires":  [
+                      [
+                          "fn_balas_ok"
+                      ]
+                  ]
+    },
+    {
+        "id":  "fn_balas_ok",
+        "type":  "function",
+        "z":  "tab_absensi",
+        "name":  "Susun Balasan OK",
+        "func":  "var siswa  = msg._siswa;\nvar tipe   = msg._tipe;\nvar status = msg._status;\nvar lStatus = { tepat_waktu:\u0027Tepat Waktu\u0027, telat:\u0027Telat\u0027, hadir:\u0027Hadir\u0027 };\nvar lTipe   = { masuk:\u0027Masuk\u0027, keluar:\u0027Keluar\u0027 };\nvar resp = { status: \u0027ok\u0027, nama: siswa.nama, tipe: tipe, info: lTipe[tipe] + \u0027 - \u0027 + (lStatus[status]||status), pesan: \u0027Absensi berhasil\u0027 };\nmsg.topic   = msg._topicBalas;\nmsg.payload = resp;\nmsg._scanResult = resp;\nreturn msg;",
+        "outputs":  1,
+        "x":  1400,
+        "y":  180,
+        "wires":  [
+                      [
+                          "mqtt_balas",
+                          "fn_update_ui_scan"
+                      ]
+                  ]
+    },
+    {
+        "id":  "mqtt_balas",
+        "type":  "mqtt out",
+        "z":  "tab_absensi",
+        "name":  "Kirim Balasan ESP32",
+        "topic":  "",
+        "qos":  "0",
+        "retain":  "false",
+        "broker":  "mqtt_broker",
+        "x":  1620,
+        "y":  80,
+        "wires":  [
+
+                  ]
+    },
+    {
+        "id":  "fn_update_ui_scan",
+        "type":  "function",
+        "z":  "tab_absensi",
+        "name":  "Format UI Scan",
+        "func":  "var p   = msg._scanResult || msg.payload;\nvar now = new Date();\nvar jam = now.toLocaleTimeString(\u0027id-ID\u0027, {hour:\u00272-digit\u0027, minute:\u00272-digit\u0027});\nvar tgl = now.toLocaleDateString(\u0027id-ID\u0027, {weekday:\u0027long\u0027, day:\u0027numeric\u0027, month:\u0027long\u0027, year:\u0027numeric\u0027});\n\nvar cfg = {\n    ok:            { bg:\u0027#E8F5E9\u0027, border:\u0027#43A047\u0027, icon:\u0027check_circle\u0027, iconColor:\u0027#2E7D32\u0027, label:\u0027Berhasil\u0027 },\n    duplikat:      { bg:\u0027#FFF8E1\u0027, border:\u0027#FFB300\u0027, icon:\u0027info\u0027,         iconColor:\u0027#F57F17\u0027, label:\u0027Duplikat\u0027 },\n    tidak_dikenal: { bg:\u0027#FFEBEE\u0027, border:\u0027#E53935\u0027, icon:\u0027cancel\u0027,       iconColor:\u0027#C62828\u0027, label:\u0027Tidak Dikenal\u0027 }\n};\nvar c   = cfg[p.status] || cfg[\u0027tidak_dikenal\u0027];\nvar lTipe   = { masuk:\u0027MASUK\u0027, keluar:\u0027KELUAR\u0027 };\nvar lStatus = { tepat_waktu:\u0027Tepat Waktu\u0027, telat:\u0027Telat\u0027, hadir:\u0027Hadir\u0027, duplikat:\u0027Sudah Absen\u0027, tidak_dikenal:\u0027Kartu Tidak Terdaftar\u0027 };\n\nmsg.payload = \u0027\u003cdiv style=\"background:\u0027 + c.bg + \u0027;border-left:5px solid \u0027 + c.border + \u0027;border-radius:0 10px 10px 0;padding:16px 20px;margin:4px 0;display:flex;align-items:center;gap:16px\"\u003e\u0027 +\n  \u0027\u003ci class=\"material-icons\" style=\"font-size:40px;color:\u0027 + c.iconColor + \u0027\"\u003e\u0027 + c.icon + \u0027\u003c/i\u003e\u0027 +\n  \u0027\u003cdiv style=\"flex:1\"\u003e\u0027 +\n    \u0027\u003cdiv style=\"font-size:11px;color:#888;margin-bottom:2px\"\u003e\u0027 + tgl + \u0027 \u0026nbsp;|\u0026nbsp; \u0027 + jam + \u0027\u003c/div\u003e\u0027 +\n    \u0027\u003cdiv style=\"font-size:18px;font-weight:700;color:#1a1a1a\"\u003e\u0027 + (p.nama || p.uid || \u0027Tidak Dikenal\u0027) + \u0027\u003c/div\u003e\u0027 +\n    \u0027\u003cdiv style=\"font-size:13px;color:#555;margin-top:2px\"\u003e\u0027 +\n      (p.tipe ? \u0027\u003cspan style=\"background:#0D47A1;color:#fff;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;margin-right:6px\"\u003e\u0027 + (lTipe[p.tipe]||p.tipe) + \u0027\u003c/span\u003e\u0027 : \u0027\u0027) +\n      \u0027\u003cspan style=\"color:\u0027 + c.iconColor + \u0027;font-weight:600\"\u003e\u0027 + (lStatus[p.status]||p.status) + \u0027\u003c/span\u003e\u0027 +\n      (p.info ? \u0027 \u0026nbsp;·\u0026nbsp; \u0027 + p.info : \u0027\u0027) +\n    \u0027\u003c/div\u003e\u0027 +\n  \u0027\u003c/div\u003e\u0027 +\n\u0027\u003c/div\u003e\u0027;\nreturn msg;",
+        "outputs":  1,
+        "x":  1620,
+        "y":  200,
+        "wires":  [
+                      [
+                          "ui_scan_result"
+                      ]
+                  ]
+    },
+    {
+        "id":  "ui_scan_result",
+        "type":  "ui_template",
+        "z":  "tab_absensi",
+        "group":  "ui_group_scan",
+        "name":  "Hasil Scan",
+        "order":  1,
+        "width":  12,
+        "height":  4,
+        "format":  "\u003clink href=\"https://fonts.googleapis.com/icon?family=Material+Icons\" rel=\"stylesheet\"\u003e\n\u003cdiv ng-bind-html=\"msg.payload\" style=\"font-family:-apple-system,BlinkMacSystemFont,\u0027Segoe UI\u0027,Roboto,sans-serif\"\u003e\u003c/div\u003e",
+        "storeOutMessages":  true,
+        "fwdInMessages":  true,
+        "resendOnRefresh":  true,
+        "templateScope":  "local",
+        "x":  1820,
+        "y":  200,
+        "wires":  [
+                      [
+
+                      ]
+                  ]
+    },
+    {
+        "id":  "inject_rekap",
+        "type":  "inject",
+        "z":  "tab_absensi",
+        "name":  "Auto Refresh Rekap",
+        "props":  [
+                      {
+                          "p":  "payload"
+                      }
+                  ],
+        "repeat":  "30",
+        "crontab":  "",
+        "once":  true,
+        "onceDelay":  2,
+        "payload":  "",
+        "payloadType":  "str",
+        "x":  140,
+        "y":  340,
+        "wires":  [
+                      [
+                          "fn_req_rekap"
+                      ]
+                  ]
+    },
+    {
+        "id":  "fn_req_rekap",
+        "type":  "function",
+        "z":  "tab_absensi",
+        "name":  "Siapkan GET Rekap",
+        "func":  "var today = new Date().toISOString().substring(0,10);\nvar API = \u0027eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV2ZGV3ZGdwY2dza3NxYnFtcmFpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNDQ3MjIsImV4cCI6MjExMjcyMDcyMn0.f5Ije_Gg0zr7ZiLCmSkDQ9dV_J_fkdIm22TC0nIGgrc\u0027;\nmsg.method  = \u0027GET\u0027;\nmsg.url     = \u0027https://evdewdgpcgsksqbqmrai.supabase.co/rest/v1/absensi?waktu=gte.\u0027 + today + \u0027T00:00:00\u0026waktu=lte.\u0027 + today + \u0027T23:59:59\u0026select=*\u0026order=waktu.desc\u0027;\nmsg.headers = { \u0027apikey\u0027: API, \u0027Authorization\u0027: \u0027Bearer \u0027 + API };\nreturn msg;",
+        "outputs":  1,
+        "x":  360,
+        "y":  340,
+        "wires":  [
+                      [
+                          "http_get_rekap"
+                      ]
+                  ]
+    },
+    {
+        "id":  "http_get_rekap",
+        "type":  "http request",
+        "z":  "tab_absensi",
+        "name":  "GET Rekap",
+        "method":  "use",
+        "ret":  "obj",
+        "paytoqs":  "ignore",
+        "url":  "",
+        "x":  560,
+        "y":  340,
+        "wires":  [
+                      [
+                          "fn_format_rekap"
+                      ]
+                  ]
+    },
+    {
+        "id":  "fn_format_rekap",
+        "type":  "function",
+        "z":  "tab_absensi",
+        "name":  "Format Rekap",
+        "func":  "var rows = Array.isArray(msg.payload) ? msg.payload : [];\nvar today = new Date().toLocaleDateString(\u0027id-ID\u0027, {weekday:\u0027long\u0027, year:\u0027numeric\u0027, month:\u0027long\u0027, day:\u0027numeric\u0027});\n\nvar sc = { tepat_waktu:\u0027#2E7D32\u0027, telat:\u0027#F57F17\u0027, hadir:\u0027#1565C0\u0027, tidak_hadir:\u0027#C62828\u0027 };\nvar sl = { tepat_waktu:\u0027Tepat Waktu\u0027, telat:\u0027Telat\u0027, hadir:\u0027Hadir\u0027, tidak_hadir:\u0027Tidak Hadir\u0027 };\n\nvar masuk  = rows.filter(function(r){ return r.tipe === \u0027masuk\u0027; }).length;\nvar keluar = rows.filter(function(r){ return r.tipe === \u0027keluar\u0027; }).length;\nvar telat  = rows.filter(function(r){ return r.status === \u0027telat\u0027; }).length;\n\nvar html = \u0027\u003cdiv style=\"font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif\"\u003e\u0027;\nhtml += \u0027\u003cdiv style=\"display:flex;gap:12px;margin-bottom:14px;flex-wrap:wrap\"\u003e\u0027;\nhtml += \u0027\u003cdiv style=\"flex:1;min-width:100px;background:#E3F2FD;border-radius:8px;padding:12px 16px;text-align:center\"\u003e\u0027 +\n    \u0027\u003cdiv style=\"font-size:26px;font-weight:700;color:#0D47A1\"\u003e\u0027 + masuk + \u0027\u003c/div\u003e\u0027 +\n    \u0027\u003cdiv style=\"font-size:12px;color:#555;margin-top:2px\"\u003eMasuk\u003c/div\u003e\u003c/div\u003e\u0027;\nhtml += \u0027\u003cdiv style=\"flex:1;min-width:100px;background:#E8F5E9;border-radius:8px;padding:12px 16px;text-align:center\"\u003e\u0027 +\n    \u0027\u003cdiv style=\"font-size:26px;font-weight:700;color:#2E7D32\"\u003e\u0027 + keluar + \u0027\u003c/div\u003e\u0027 +\n    \u0027\u003cdiv style=\"font-size:12px;color:#555;margin-top:2px\"\u003eKeluar\u003c/div\u003e\u003c/div\u003e\u0027;\nhtml += \u0027\u003cdiv style=\"flex:1;min-width:100px;background:#FFF8E1;border-radius:8px;padding:12px 16px;text-align:center\"\u003e\u0027 +\n    \u0027\u003cdiv style=\"font-size:26px;font-weight:700;color:#F57F17\"\u003e\u0027 + telat + \u0027\u003c/div\u003e\u0027 +\n    \u0027\u003cdiv style=\"font-size:12px;color:#555;margin-top:2px\"\u003eTelat\u003c/div\u003e\u003c/div\u003e\u0027;\nhtml += \u0027\u003cdiv style=\"flex:1;min-width:100px;background:#F3F3F3;border-radius:8px;padding:12px 16px;text-align:center\"\u003e\u0027 +\n    \u0027\u003cdiv style=\"font-size:26px;font-weight:700;color:#333\"\u003e\u0027 + rows.length + \u0027\u003c/div\u003e\u0027 +\n    \u0027\u003cdiv style=\"font-size:12px;color:#555;margin-top:2px\"\u003eTotal\u003c/div\u003e\u003c/div\u003e\u0027;\nhtml += \u0027\u003c/div\u003e\u0027;\n\nif (rows.length === 0) {\n    html += \u0027\u003cp style=\"color:#aaa;text-align:center;padding:20px\"\u003eBelum ada absensi hari ini.\u003c/p\u003e\u0027;\n} else {\n    html += \u0027\u003ctable style=\"width:100%;border-collapse:collapse;font-size:13px\"\u003e\u0027;\n    html += \u0027\u003cthead\u003e\u003ctr style=\"background:#0D47A1;color:#fff\"\u003e\u0027;\n    html += \u0027\u003cth style=\"padding:9px 12px;text-align:left;font-weight:600\"\u003eWaktu\u003c/th\u003e\u0027;\n    html += \u0027\u003cth style=\"padding:9px 12px;text-align:left;font-weight:600\"\u003eNama\u003c/th\u003e\u0027;\n    html += \u0027\u003cth style=\"padding:9px 12px;text-align:left;font-weight:600\"\u003eKelas\u003c/th\u003e\u0027;\n    html += \u0027\u003cth style=\"padding:9px 12px;text-align:center;font-weight:600\"\u003eTipe\u003c/th\u003e\u0027;\n    html += \u0027\u003cth style=\"padding:9px 12px;text-align:center;font-weight:600\"\u003eStatus\u003c/th\u003e\u0027;\n    html += \u0027\u003c/tr\u003e\u003c/thead\u003e\u003ctbody\u003e\u0027;\n    rows.forEach(function(r, i) {\n        var bg  = i%2===0 ? \u0027#fafafa\u0027 : \u0027#fff\u0027;\n        var wkt = r.waktu ? new Date(r.waktu).toLocaleTimeString(\u0027id-ID\u0027,{hour:\u00272-digit\u0027,minute:\u00272-digit\u0027}) : \u0027-\u0027;\n        var tBg = r.tipe===\u0027masuk\u0027 ? \u0027#BBDEFB\u0027 : \u0027#C8E6C9\u0027;\n        var tCl = r.tipe===\u0027masuk\u0027 ? \u0027#0D47A1\u0027  : \u0027#2E7D32\u0027;\n        html += \u0027\u003ctr style=\"background:\u0027 + bg + \u0027;border-bottom:1px solid #eee\"\u003e\u0027;\n        html += \u0027\u003ctd style=\"padding:9px 12px;font-variant-numeric:tabular-nums\"\u003e\u0027 + wkt + \u0027\u003c/td\u003e\u0027;\n        html += \u0027\u003ctd style=\"padding:9px 12px;font-weight:500\"\u003e\u0027 + (r.nama||\u0027-\u0027) + \u0027\u003c/td\u003e\u0027;\n        html += \u0027\u003ctd style=\"padding:9px 12px;color:#666\"\u003e\u0027 + (r.kelas||\u0027-\u0027) + \u0027\u003c/td\u003e\u0027;\n        html += \u0027\u003ctd style=\"padding:9px 12px;text-align:center\"\u003e\u003cspan style=\"background:\u0027 + tBg + \u0027;color:\u0027 + tCl + \u0027;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700\"\u003e\u0027 + (r.tipe===\u0027masuk\u0027?\u0027MASUK\u0027:\u0027KELUAR\u0027) + \u0027\u003c/span\u003e\u003c/td\u003e\u0027;\n        html += \u0027\u003ctd style=\"padding:9px 12px;text-align:center\"\u003e\u003cspan style=\"color:\u0027 + (sc[r.status]||\u0027#333\u0027) + \u0027;font-weight:600;font-size:12px\"\u003e\u0027 + (sl[r.status]||r.status||\u0027-\u0027) + \u0027\u003c/span\u003e\u003c/td\u003e\u0027;\n        html += \u0027\u003c/tr\u003e\u0027;\n    });\n    html += \u0027\u003c/tbody\u003e\u003c/table\u003e\u0027;\n}\nhtml += \u0027\u003c/div\u003e\u0027;\nmsg.payload = html;\nreturn msg;",
+        "outputs":  1,
+        "x":  760,
+        "y":  340,
+        "wires":  [
+                      [
+                          "ui_rekap"
+                      ]
+                  ]
+    },
+    {
+        "id":  "ui_rekap",
+        "type":  "ui_template",
+        "z":  "tab_absensi",
+        "group":  "ui_group_rekap",
+        "name":  "Tabel Rekap",
+        "order":  1,
+        "width":  12,
+        "height":  12,
+        "format":  "\u003cdiv ng-bind-html=\"msg.payload\"\u003e\u003c/div\u003e",
+        "storeOutMessages":  true,
+        "fwdInMessages":  true,
+        "resendOnRefresh":  true,
+        "templateScope":  "local",
+        "x":  960,
+        "y":  340,
+        "wires":  [
+                      [
+
+                      ]
+                  ]
+    },
+    {
+        "id":  "link_in_kartu",
+        "type":  "link in",
+        "z":  "tab_kartu",
+        "name":  "Terima Scan dari Absensi",
+        "links":  [
+                      "link_out_kartu"
+                  ],
+        "x":  140,
+        "y":  400,
+        "wires":  [
+                      [
+                          "fn_proses_scan_kartu"
+                      ]
+                  ]
+    },
+    {
+        "id":  "fn_proses_scan_kartu",
+        "type":  "function",
+        "z":  "tab_kartu",
+        "name":  "Proses Scan Kartu",
+        "func":  "var uid    = msg._uid;\nvar device = msg._device;\nvar topicBalas = msg._topicBalas;\nvar API = \u0027eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV2ZGV3ZGdwY2dza3NxYnFtcmFpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNDQ3MjIsImV4cCI6MjExMjcyMDcyMn0.f5Ije_Gg0zr7ZiLCmSkDQ9dV_J_fkdIm22TC0nIGgrc\u0027;\nvar modeGanti  = flow.get(\u0027mode_ganti_kartu\u0027) || false;\nvar idTarget   = flow.get(\u0027ganti_kartu_id\u0027)   || null;\nvar modeDaftar = flow.get(\u0027mode_daftar\u0027)      || false;\n\nif (modeGanti \u0026\u0026 idTarget) {\n    flow.set(\u0027mode_ganti_kartu\u0027, false);\n    flow.set(\u0027ganti_kartu_id\u0027, null);\n    return [null, {\n        _uid: uid, _idTarget: idTarget, _topicBalas: topicBalas,\n        method: \u0027PATCH\u0027,\n        url: \u0027https://evdewdgpcgsksqbqmrai.supabase.co/rest/v1/siswa?id=eq.\u0027 + idTarget,\n        headers: { \u0027apikey\u0027: API, \u0027Authorization\u0027: \u0027Bearer \u0027 + API, \u0027Content-Type\u0027: \u0027application/json\u0027, \u0027Prefer\u0027: \u0027return=minimal\u0027 },\n        payload: { uid_kartu: uid }\n    }];\n}\nif (modeDaftar) {\n    var nama  = flow.get(\u0027reg_nama\u0027)  || \u0027\u0027;\n    var kelas = flow.get(\u0027reg_kelas\u0027) || \u0027\u0027;\n    if (!nama.trim()) {\n        msg.payload = { type: \u0027warn\u0027, text: \u0027Kartu terbaca UID: \u0027 + uid + \u0027 — isi nama siswa terlebih dahulu!\u0027 };\n        return [msg, null];\n    }\n    flow.set(\u0027mode_daftar\u0027, false);\n    flow.set(\u0027reg_nama\u0027, \u0027\u0027);\n    flow.set(\u0027reg_kelas\u0027, \u0027\u0027);\n    return [null, {\n        _uid: uid, _nama: nama.trim(), _topicBalas: topicBalas,\n        method: \u0027POST\u0027,\n        url: \u0027https://evdewdgpcgsksqbqmrai.supabase.co/rest/v1/siswa\u0027,\n        headers: { \u0027apikey\u0027: API, \u0027Authorization\u0027: \u0027Bearer \u0027 + API, \u0027Content-Type\u0027: \u0027application/json\u0027, \u0027Prefer\u0027: \u0027return=minimal\u0027 },\n        payload: { uid_kartu: uid, nama: nama.trim(), kelas: kelas.trim()||null }\n    }];\n}\nreturn null;",
+        "outputs":  2,
+        "x":  360,
+        "y":  400,
+        "wires":  [
+                      [
+                          "fn_status_kartu_msg"
+                      ],
+                      [
+                          "http_kartu_action"
+                      ]
+                  ]
+    },
+    {
+        "id":  "http_kartu_action",
+        "type":  "http request",
+        "z":  "tab_kartu",
+        "name":  "POST/PATCH Siswa",
+        "method":  "use",
+        "ret":  "obj",
+        "paytoqs":  "ignore",
+        "url":  "",
+        "x":  600,
+        "y":  460,
+        "wires":  [
+                      [
+                          "fn_hasil_kartu"
+                      ]
+                  ]
+    },
+    {
+        "id":  "fn_hasil_kartu",
+        "type":  "function",
+        "z":  "tab_kartu",
+        "name":  "Hasil Aksi Kartu",
+        "func":  "var code = msg.statusCode;\nvar uid  = msg._uid || \u0027\u0027;\nvar nama = msg._nama || \u0027\u0027;\nvar type, text;\nif (code === 201)      { type=\u0027ok\u0027;   text=\u0027Siswa \u0027 + nama + \u0027 berhasil didaftarkan (UID: \u0027 + uid + \u0027)\u0027; }\nelse if (code === 204) { type=\u0027ok\u0027;   text=\u0027Kartu berhasil diganti ke UID: \u0027 + uid; }\nelse if (code === 409) { type=\u0027warn\u0027; text=\u0027UID kartu sudah digunakan siswa lain!\u0027; }\nelse                   { type=\u0027err\u0027;  text=\u0027Gagal (HTTP \u0027 + code + \u0027)\u0027; }\nmsg.payload = { type: type, text: text };\nreturn msg;",
+        "outputs":  1,
+        "x":  820,
+        "y":  460,
+        "wires":  [
+                      [
+                          "fn_status_kartu_msg",
+                          "inject_refresh_siswa"
+                      ]
+                  ]
+    },
+    {
+        "id":  "fn_status_kartu_msg",
+        "type":  "function",
+        "z":  "tab_kartu",
+        "name":  "Format Status Kartu",
+        "func":  "var p = msg.payload || {};\nvar cfg = {\n    ok:   { bg:\u0027#E8F5E9\u0027, border:\u0027#43A047\u0027, color:\u0027#2E7D32\u0027, icon:\u0027check_circle\u0027 },\n    warn: { bg:\u0027#FFF8E1\u0027, border:\u0027#FFB300\u0027, color:\u0027#F57F17\u0027, icon:\u0027warning\u0027 },\n    err:  { bg:\u0027#FFEBEE\u0027, border:\u0027#E53935\u0027, color:\u0027#C62828\u0027, icon:\u0027error\u0027 }\n};\nvar c = cfg[p.type] || cfg[\u0027warn\u0027];\nmsg.payload = p.text ? \u0027\u003cdiv style=\"background:\u0027 + c.bg + \u0027;border-left:4px solid \u0027 + c.border + \u0027;border-radius:0 6px 6px 0;padding:10px 14px;font-size:13px;color:\u0027 + c.color + \u0027;font-family:sans-serif;display:flex;align-items:center;gap:8px\"\u003e\u003ci class=\"material-icons\" style=\"font-size:18px\"\u003e\u0027 + c.icon + \u0027\u003c/i\u003e\u0027 + p.text + \u0027\u003c/div\u003e\u0027 : \u0027\u0027;\nreturn msg;",
+        "outputs":  1,
+        "x":  1040,
+        "y":  400,
+        "wires":  [
+                      [
+                          "ui_status_kartu"
+                      ]
+                  ]
+    },
+    {
+        "id":  "ui_status_kartu",
+        "type":  "ui_template",
+        "z":  "tab_kartu",
+        "group":  "ui_group_form_kartu",
+        "name":  "Status Kartu",
+        "order":  6,
+        "width":  12,
+        "height":  2,
+        "format":  "\u003clink href=\"https://fonts.googleapis.com/icon?family=Material+Icons\" rel=\"stylesheet\"\u003e\n\u003cdiv ng-bind-html=\"msg.payload\"\u003e\u003c/div\u003e",
+        "storeOutMessages":  true,
+        "fwdInMessages":  true,
+        "resendOnRefresh":  false,
+        "templateScope":  "local",
+        "x":  1260,
+        "y":  400,
+        "wires":  [
+                      [
+
+                      ]
+                  ]
+    },
+    {
+        "id":  "ui_form_kartu",
+        "type":  "ui_template",
+        "z":  "tab_kartu",
+        "group":  "ui_group_form_kartu",
+        "name":  "Form Tambah Siswa",
+        "order":  1,
+        "width":  12,
+        "height":  6,
+        "format":  "\u003cstyle\u003e\n.krt-row { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:12px; }\n.krt-field { flex:1; min-width:160px; }\n.krt-field label { display:block; font-size:11px; font-weight:700; color:#666; margin-bottom:5px; text-transform:uppercase; letter-spacing:.5px; }\n.krt-field input { width:100%; padding:9px 12px; border:1.5px solid #BBDEFB; border-radius:6px; font-size:14px; color:#1a1a1a; background:#F8FEFF; box-sizing:border-box; }\n.krt-field input:focus { outline:none; border-color:#0D47A1; }\n.krt-btn { padding:9px 20px; border:none; border-radius:6px; font-size:13px; font-weight:700; cursor:pointer; }\n.krt-btn-blue { background:#0D47A1; color:#fff; }\n.krt-btn-blue:hover { background:#1565C0; }\n\u003c/style\u003e\n\u003cdiv style=\"font-family:-apple-system,BlinkMacSystemFont,\u0027Segoe UI\u0027,Roboto,sans-serif;padding:4px 0\"\u003e\n  \u003cdiv class=\"krt-row\"\u003e\n    \u003cdiv class=\"krt-field\"\u003e\n      \u003clabel\u003eNama Siswa \u003cspan style=\"color:#E53935\"\u003e*\u003c/span\u003e\u003c/label\u003e\n      \u003cinput type=\"text\" ng-model=\"reg_nama\" placeholder=\"Contoh: Budi Santoso\"\u003e\n    \u003c/div\u003e\n    \u003cdiv class=\"krt-field\"\u003e\n      \u003clabel\u003eKelas\u003c/label\u003e\n      \u003cinput type=\"text\" ng-model=\"reg_kelas\" placeholder=\"Contoh: XII RPL 1\"\u003e\n    \u003c/div\u003e\n  \u003c/div\u003e\n  \u003cbutton class=\"krt-btn krt-btn-blue\"\n    ng-click=\"send({payload: {nama: reg_nama, kelas: reg_kelas}, topic: \u0027aktivasi_daftar\u0027})\"\u003e\n    Aktifkan Daftar \u0026rarr; Tempelkan Kartu\n  \u003c/button\u003e\n\u003c/div\u003e",
+        "storeOutMessages":  false,
+        "fwdInMessages":  false,
+        "resendOnRefresh":  false,
+        "templateScope":  "local",
+        "x":  360,
+        "y":  200,
+        "wires":  [
+                      [
+                          "fn_aktivasi_daftar"
+                      ]
+                  ]
+    },
+    {
+        "id":  "fn_aktivasi_daftar",
+        "type":  "function",
+        "z":  "tab_kartu",
+        "name":  "Aktivasi Mode Daftar",
+        "func":  "if (msg.topic !== \u0027aktivasi_daftar\u0027) return null;\nvar nama  = (msg.payload.nama  || \u0027\u0027).trim();\nvar kelas = (msg.payload.kelas || \u0027\u0027).trim();\nif (!nama) {\n    msg.payload = { type: \u0027warn\u0027, text: \u0027Nama siswa wajib diisi!\u0027 };\n    return [msg, null];\n}\nflow.set(\u0027reg_nama\u0027,  nama);\nflow.set(\u0027reg_kelas\u0027, kelas);\nflow.set(\u0027mode_daftar\u0027, true);\nflow.set(\u0027mode_ganti_kartu\u0027, false);\nmsg.payload = { type: \u0027ok\u0027, text: \u0027Mode daftar aktif untuk: \u0027 + nama + \u0027 — Silakan tempelkan kartu ke ESP32...\u0027 };\nreturn [msg, null];",
+        "outputs":  2,
+        "x":  620,
+        "y":  200,
+        "wires":  [
+                      [
+                          "fn_status_kartu_msg"
+                      ],
+                      [
+
+                      ]
+                  ]
+    },
+    {
+        "id":  "inject_refresh_siswa",
+        "type":  "inject",
+        "z":  "tab_kartu",
+        "name":  "Auto Load Siswa",
+        "props":  [
+                      {
+                          "p":  "payload"
+                      }
+                  ],
+        "repeat":  "60",
+        "crontab":  "",
+        "once":  true,
+        "onceDelay":  1,
+        "payload":  "",
+        "payloadType":  "str",
+        "x":  140,
+        "y":  560,
+        "wires":  [
+                      [
+                          "fn_req_siswa"
+                      ]
+                  ]
+    },
+    {
+        "id":  "btn_refresh_siswa",
+        "type":  "ui_button",
+        "z":  "tab_kartu",
+        "name":  "Refresh Siswa",
+        "group":  "ui_group_daftar_siswa",
+        "order":  1,
+        "width":  3,
+        "height":  1,
+        "passthru":  false,
+        "label":  "Refresh Daftar",
+        "tooltip":  "",
+        "color":  "#fff",
+        "bgcolor":  "#0D47A1",
+        "icon":  "",
+        "payload":  "",
+        "payloadType":  "str",
+        "topic":  "",
+        "topicType":  "str",
+        "x":  140,
+        "y":  620,
+        "wires":  [
+                      [
+                          "fn_req_siswa"
+                      ]
+                  ]
+    },
+    {
+        "id":  "fn_req_siswa",
+        "type":  "function",
+        "z":  "tab_kartu",
+        "name":  "GET Semua Siswa",
+        "func":  "var API = \u0027eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV2ZGV3ZGdwY2dza3NxYnFtcmFpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNDQ3MjIsImV4cCI6MjExMjcyMDcyMn0.f5Ije_Gg0zr7ZiLCmSkDQ9dV_J_fkdIm22TC0nIGgrc\u0027;\nmsg.method  = \u0027GET\u0027;\nmsg.url     = \u0027https://evdewdgpcgsksqbqmrai.supabase.co/rest/v1/siswa?select=*\u0026order=nama.asc\u0027;\nmsg.headers = { \u0027apikey\u0027: API, \u0027Authorization\u0027: \u0027Bearer \u0027 + API };\nreturn msg;",
+        "outputs":  1,
+        "x":  360,
+        "y":  560,
+        "wires":  [
+                      [
+                          "http_get_siswa_kartu"
+                      ]
+                  ]
+    },
+    {
+        "id":  "http_get_siswa_kartu",
+        "type":  "http request",
+        "z":  "tab_kartu",
+        "name":  "GET Siswa",
+        "method":  "use",
+        "ret":  "obj",
+        "paytoqs":  "ignore",
+        "url":  "",
+        "x":  560,
+        "y":  560,
+        "wires":  [
+                      [
+                          "fn_format_tabel_siswa"
+                      ]
+                  ]
+    },
+    {
+        "id":  "fn_format_tabel_siswa",
+        "type":  "function",
+        "z":  "tab_kartu",
+        "name":  "Format Tabel Siswa",
+        "func":  "var rows = Array.isArray(msg.payload) ? msg.payload : [];\nvar html = \u0027\u003cdiv style=\"font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif\"\u003e\u0027;\nif (rows.length === 0) {\n    html += \u0027\u003cp style=\"color:#aaa;text-align:center;padding:24px\"\u003eBelum ada siswa terdaftar.\u003c/p\u003e\u0027;\n} else {\n    html += \u0027\u003ctable style=\"width:100%;border-collapse:collapse;font-size:13px\"\u003e\u0027;\n    html += \u0027\u003cthead\u003e\u003ctr style=\"background:#0D47A1;color:#fff\"\u003e\u0027;\n    html += \u0027\u003cth style=\"padding:9px 12px;text-align:center;font-weight:600;width:40px\"\u003eNo\u003c/th\u003e\u0027;\n    html += \u0027\u003cth style=\"padding:9px 12px;text-align:left;font-weight:600\"\u003eNama\u003c/th\u003e\u0027;\n    html += \u0027\u003cth style=\"padding:9px 12px;text-align:left;font-weight:600\"\u003eKelas\u003c/th\u003e\u0027;\n    html += \u0027\u003cth style=\"padding:9px 12px;text-align:left;font-weight:600\"\u003eUID Kartu\u003c/th\u003e\u0027;\n    html += \u0027\u003cth style=\"padding:9px 12px;text-align:center;font-weight:600\"\u003eAksi\u003c/th\u003e\u0027;\n    html += \u0027\u003c/tr\u003e\u003c/thead\u003e\u003ctbody\u003e\u0027;\n    rows.forEach(function(s, i) {\n        var bg  = i%2===0 ? \u0027#fafafa\u0027 : \u0027#fff\u0027;\n        var uid = s.uid_kartu ? \u0027\u003ccode style=\"background:#E3F2FD;padding:2px 6px;border-radius:4px;font-size:12px\"\u003e\u0027 + s.uid_kartu + \u0027\u003c/code\u003e\u0027 : \u0027\u003cspan style=\"color:#bbb;font-style:italic\"\u003eBelum ada\u003c/span\u003e\u0027;\n        html += \u0027\u003ctr style=\"background:\u0027 + bg + \u0027;border-bottom:1px solid #eee\"\u003e\u0027;\n        html += \u0027\u003ctd style=\"padding:9px 12px;text-align:center;color:#888\"\u003e\u0027 + (i+1) + \u0027\u003c/td\u003e\u0027;\n        html += \u0027\u003ctd style=\"padding:9px 12px;font-weight:500\"\u003e\u0027 + (s.nama||\u0027-\u0027) + \u0027\u003c/td\u003e\u0027;\n        html += \u0027\u003ctd style=\"padding:9px 12px;color:#666\"\u003e\u0027 + (s.kelas||\u0027-\u0027) + \u0027\u003c/td\u003e\u0027;\n        html += \u0027\u003ctd style=\"padding:9px 12px\"\u003e\u0027 + uid + \u0027\u003c/td\u003e\u0027;\n        html += \u0027\u003ctd style=\"padding:9px 12px;text-align:center\"\u003e\u0027 +\n            \u0027\u003cbutton onclick=\"(function(){\u0027 +\n            \u0027var el=document.getElementById(\\\u0027inp_ganti_id\\\u0027);\u0027 +\n            \u0027if(el){el.value=\\\u0027\u0027 + s.id + \u0027\\\u0027;el.dispatchEvent(new Event(\\\u0027input\\\u0027,{bubbles:true}));}\u0027 +\n            \u0027})()\" style=\"padding:5px 12px;background:#FF8F00;color:#fff;border:none;border-radius:5px;font-size:12px;font-weight:600;cursor:pointer\"\u003eGanti Kartu\u003c/button\u003e\u0027 +\n            \u0027\u003c/td\u003e\u0027;\n        html += \u0027\u003c/tr\u003e\u0027;\n    });\n    html += \u0027\u003c/tbody\u003e\u003c/table\u003e\u0027;\n    html += \u0027\u003cinput type=\"hidden\" id=\"inp_ganti_id\" ng-model=\"ganti_id_val\" ng-change=\"send({payload: ganti_id_val, topic: \\\u0027set_ganti_id\\\u0027})\"\u003e\u0027;\n}\nhtml += \u0027\u003c/div\u003e\u0027;\nmsg.payload = html;\nreturn msg;",
+        "outputs":  1,
+        "x":  780,
+        "y":  560,
+        "wires":  [
+                      [
+                          "ui_tabel_siswa"
+                      ]
+                  ]
+    },
+    {
+        "id":  "ui_tabel_siswa",
+        "type":  "ui_template",
+        "z":  "tab_kartu",
+        "group":  "ui_group_daftar_siswa",
+        "name":  "Tabel Siswa",
+        "order":  2,
+        "width":  12,
+        "height":  12,
+        "format":  "\u003cdiv ng-bind-html=\"msg.payload\"\u003e\u003c/div\u003e",
+        "storeOutMessages":  true,
+        "fwdInMessages":  true,
+        "resendOnRefresh":  true,
+        "templateScope":  "local",
+        "x":  1000,
+        "y":  560,
+        "wires":  [
+                      [
+                          "fn_handle_ganti_id"
+                      ]
+                  ]
+    },
+    {
+        "id":  "fn_handle_ganti_id",
+        "type":  "function",
+        "z":  "tab_kartu",
+        "name":  "Handle Ganti ID",
+        "func":  "if (msg.topic !== \u0027set_ganti_id\u0027) return null;\nvar id = (msg.payload || \u0027\u0027).toString().trim();\nif (!id) return null;\nflow.set(\u0027mode_ganti_kartu\u0027, true);\nflow.set(\u0027ganti_kartu_id\u0027, id);\nflow.set(\u0027mode_daftar\u0027, false);\nmsg.payload = { type: \u0027ok\u0027, text: \u0027Mode ganti kartu aktif untuk ID \u0027 + id + \u0027 — tempelkan kartu baru ke ESP32...\u0027 };\nreturn msg;",
+        "outputs":  1,
+        "x":  1220,
+        "y":  560,
+        "wires":  [
+                      [
+                          "fn_status_kartu_msg"
+                      ]
+                  ]
+    },
+    {
+        "id":  "inject_histori",
+        "type":  "inject",
+        "z":  "tab_histori",
+        "name":  "Auto Refresh Histori",
+        "props":  [
+                      {
+                          "p":  "payload"
+                      }
+                  ],
+        "repeat":  "60",
+        "crontab":  "",
+        "once":  true,
+        "onceDelay":  2,
+        "payload":  "",
+        "payloadType":  "str",
+        "x":  140,
+        "y":  80,
+        "wires":  [
+                      [
+                          "fn_req_histori"
+                      ]
+                  ]
+    },
+    {
+        "id":  "btn_refresh_histori",
+        "type":  "ui_button",
+        "z":  "tab_histori",
+        "name":  "Refresh Histori",
+        "group":  "ui_group_histori",
+        "order":  1,
+        "width":  2,
+        "height":  1,
+        "passthru":  false,
+        "label":  "Refresh",
+        "tooltip":  "",
+        "color":  "#fff",
+        "bgcolor":  "#0D47A1",
+        "icon":  "",
+        "payload":  "",
+        "payloadType":  "str",
+        "topic":  "",
+        "topicType":  "str",
+        "x":  140,
+        "y":  140,
+        "wires":  [
+                      [
+                          "fn_req_histori"
+                      ]
+                  ]
+    },
+    {
+        "id":  "fn_req_histori",
+        "type":  "function",
+        "z":  "tab_histori",
+        "name":  "Siapkan GET Histori",
+        "func":  "var API = \u0027eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV2ZGV3ZGdwY2dza3NxYnFtcmFpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNDQ3MjIsImV4cCI6MjExMjcyMDcyMn0.f5Ije_Gg0zr7ZiLCmSkDQ9dV_J_fkdIm22TC0nIGgrc\u0027;\nmsg.method  = \u0027GET\u0027;\nmsg.url     = \u0027https://evdewdgpcgsksqbqmrai.supabase.co/rest/v1/absensi?select=*\u0026order=waktu.desc\u0026limit=300\u0027;\nmsg.headers = { \u0027apikey\u0027: API, \u0027Authorization\u0027: \u0027Bearer \u0027 + API };\nreturn msg;",
+        "outputs":  1,
+        "x":  360,
+        "y":  80,
+        "wires":  [
+                      [
+                          "http_get_histori"
+                      ]
+                  ]
+    },
+    {
+        "id":  "http_get_histori",
+        "type":  "http request",
+        "z":  "tab_histori",
+        "name":  "GET Histori",
+        "method":  "use",
+        "ret":  "obj",
+        "paytoqs":  "ignore",
+        "url":  "",
+        "x":  560,
+        "y":  80,
+        "wires":  [
+                      [
+                          "fn_format_histori"
+                      ]
+                  ]
+    },
+    {
+        "id":  "fn_format_histori",
+        "type":  "function",
+        "z":  "tab_histori",
+        "name":  "Format Histori",
+        "func":  "var rows = Array.isArray(msg.payload) ? msg.payload : [];\nvar sc = { tepat_waktu:\u0027#2E7D32\u0027, telat:\u0027#F57F17\u0027, hadir:\u0027#1565C0\u0027, tidak_hadir:\u0027#C62828\u0027 };\nvar sl = { tepat_waktu:\u0027Tepat Waktu\u0027, telat:\u0027Telat\u0027, hadir:\u0027Hadir\u0027, tidak_hadir:\u0027Tidak Hadir\u0027 };\n\nvar html = \u0027\u003cdiv style=\"font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif\"\u003e\u0027;\nif (rows.length === 0) {\n    html += \u0027\u003cp style=\"color:#aaa;text-align:center;padding:24px\"\u003eBelum ada data histori.\u003c/p\u003e\u0027;\n} else {\n    html += \u0027\u003cp style=\"color:#888;font-size:12px;margin-bottom:10px\"\u003eMenampilkan \u0027 + rows.length + \u0027 record terbaru\u003c/p\u003e\u0027;\n    html += \u0027\u003ctable style=\"width:100%;border-collapse:collapse;font-size:13px\"\u003e\u0027;\n    html += \u0027\u003cthead\u003e\u003ctr style=\"background:#0D47A1;color:#fff\"\u003e\u0027;\n    html += \u0027\u003cth style=\"padding:9px 12px;text-align:left;font-weight:600\"\u003eTanggal\u003c/th\u003e\u0027;\n    html += \u0027\u003cth style=\"padding:9px 12px;text-align:left;font-weight:600\"\u003eJam\u003c/th\u003e\u0027;\n    html += \u0027\u003cth style=\"padding:9px 12px;text-align:left;font-weight:600\"\u003eNama\u003c/th\u003e\u0027;\n    html += \u0027\u003cth style=\"padding:9px 12px;text-align:left;font-weight:600\"\u003eKelas\u003c/th\u003e\u0027;\n    html += \u0027\u003cth style=\"padding:9px 12px;text-align:center;font-weight:600\"\u003eTipe\u003c/th\u003e\u0027;\n    html += \u0027\u003cth style=\"padding:9px 12px;text-align:center;font-weight:600\"\u003eStatus\u003c/th\u003e\u0027;\n    html += \u0027\u003c/tr\u003e\u003c/thead\u003e\u003ctbody\u003e\u0027;\n    var lastDate = \u0027\u0027;\n    rows.forEach(function(r, i) {\n        var dt  = r.waktu ? new Date(r.waktu) : null;\n        var tgl = dt ? dt.toLocaleDateString(\u0027id-ID\u0027, {day:\u00272-digit\u0027, month:\u0027short\u0027, year:\u0027numeric\u0027}) : \u0027-\u0027;\n        var jam = dt ? dt.toLocaleTimeString(\u0027id-ID\u0027, {hour:\u00272-digit\u0027, minute:\u00272-digit\u0027}) : \u0027-\u0027;\n        var bg  = i%2===0 ? \u0027#fafafa\u0027 : \u0027#fff\u0027;\n        var separator = \u0027\u0027;\n        if (tgl !== lastDate) {\n            separator = \u0027\u003ctr\u003e\u003ctd colspan=\"6\" style=\"padding:6px 12px;background:#E3F2FD;font-size:11px;font-weight:700;color:#0D47A1;letter-spacing:.5px\"\u003e\u0027 + tgl + \u0027\u003c/td\u003e\u003c/tr\u003e\u0027;\n            lastDate = tgl;\n        }\n        var tBg = r.tipe===\u0027masuk\u0027 ? \u0027#BBDEFB\u0027 : \u0027#C8E6C9\u0027;\n        var tCl = r.tipe===\u0027masuk\u0027 ? \u0027#0D47A1\u0027  : \u0027#2E7D32\u0027;\n        html += separator;\n        html += \u0027\u003ctr style=\"background:\u0027 + bg + \u0027;border-bottom:1px solid #eee\"\u003e\u0027;\n        html += \u0027\u003ctd style=\"padding:9px 12px;color:#888;font-size:12px\"\u003e\u0027 + tgl + \u0027\u003c/td\u003e\u0027;\n        html += \u0027\u003ctd style=\"padding:9px 12px;font-variant-numeric:tabular-nums\"\u003e\u0027 + jam + \u0027\u003c/td\u003e\u0027;\n        html += \u0027\u003ctd style=\"padding:9px 12px;font-weight:500\"\u003e\u0027 + (r.nama||\u0027-\u0027) + \u0027\u003c/td\u003e\u0027;\n        html += \u0027\u003ctd style=\"padding:9px 12px;color:#666\"\u003e\u0027 + (r.kelas||\u0027-\u0027) + \u0027\u003c/td\u003e\u0027;\n        html += \u0027\u003ctd style=\"padding:9px 12px;text-align:center\"\u003e\u003cspan style=\"background:\u0027 + tBg + \u0027;color:\u0027 + tCl + \u0027;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700\"\u003e\u0027 + (r.tipe===\u0027masuk\u0027?\u0027MASUK\u0027:(r.tipe===\u0027keluar\u0027?\u0027KELUAR\u0027:r.tipe||\u0027-\u0027)) + \u0027\u003c/span\u003e\u003c/td\u003e\u0027;\n        html += \u0027\u003ctd style=\"padding:9px 12px;text-align:center\"\u003e\u003cspan style=\"color:\u0027 + (sc[r.status]||\u0027#333\u0027) + \u0027;font-weight:600;font-size:12px\"\u003e\u0027 + (sl[r.status]||r.status||\u0027-\u0027) + \u0027\u003c/span\u003e\u003c/td\u003e\u0027;\n        html += \u0027\u003c/tr\u003e\u0027;\n    });\n    html += \u0027\u003c/tbody\u003e\u003c/table\u003e\u0027;\n}\nhtml += \u0027\u003c/div\u003e\u0027;\nmsg.payload = html;\nreturn msg;",
+        "outputs":  1,
+        "x":  760,
+        "y":  80,
+        "wires":  [
+                      [
+                          "ui_tabel_histori"
+                      ]
+                  ]
+    },
+    {
+        "id":  "ui_tabel_histori",
+        "type":  "ui_template",
+        "z":  "tab_histori",
+        "group":  "ui_group_histori",
+        "name":  "Tabel Histori",
+        "order":  2,
+        "width":  12,
+        "height":  16,
+        "format":  "\u003cdiv ng-bind-html=\"msg.payload\"\u003e\u003c/div\u003e",
+        "storeOutMessages":  true,
+        "fwdInMessages":  true,
+        "resendOnRefresh":  true,
+        "templateScope":  "local",
+        "x":  980,
+        "y":  80,
+        "wires":  [
+                      [
+
+                      ]
+                  ]
+    }
+]

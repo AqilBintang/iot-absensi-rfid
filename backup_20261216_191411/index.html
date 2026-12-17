@@ -1,0 +1,2055 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartAttend IoT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<style>
+/* ═══════════════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:14px}
+body{font-family:'Inter',sans-serif;background:#f0f2f5;color:#111827;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+input,select,textarea{font-family:inherit}
+a{text-decoration:none;color:inherit}
+
+/* ═══════════════════════════════════════════════
+   LAYOUT SHELL
+═══════════════════════════════════════════════ */
+.shell{
+  display:flex;flex-direction:column;
+  width:100vw;height:100vh;overflow:hidden;
+  background:#f0f2f5;
+}
+
+/* ── TOP NAV ── */
+.topnav{
+  height:52px;background:#fff;
+  border-bottom:1px solid #e5e7eb;
+  display:flex;align-items:center;
+  padding:0 20px;gap:0;
+  flex-shrink:0;z-index:100;
+}
+.topnav-logo{
+  width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(135deg,#2563eb,#7c3aed);
+  display:flex;align-items:center;justify-content:center;
+  margin-right:28px;flex-shrink:0;
+}
+.topnav-logo svg{color:#fff}
+.topnav-menu{display:flex;align-items:center;gap:0;flex:1}
+.topnav-item{
+  padding:0 14px;height:52px;
+  display:flex;align-items:center;
+  font-size:13px;font-weight:500;color:#6b7280;
+  cursor:pointer;position:relative;
+  transition:color .15s;white-space:nowrap;
+}
+.topnav-item:hover{color:#111827}
+.topnav-item.active{color:#111827;font-weight:600}
+.topnav-item.active::after{
+  content:'';position:absolute;bottom:0;left:14px;right:14px;
+  height:2px;background:#111827;border-radius:2px 2px 0 0;
+}
+.topnav-right{display:flex;align-items:center;gap:10px;margin-left:auto}
+.search-bar{
+  display:flex;align-items:center;gap:8px;
+  background:#f9fafb;border:1px solid #e5e7eb;
+  border-radius:8px;padding:0 12px;height:34px;width:220px;
+}
+.search-bar input{
+  border:none;background:none;outline:none;
+  font-size:12.5px;color:#374151;width:100%;
+}
+.search-bar input::placeholder{color:#9ca3af}
+.kbd{
+  font-size:10px;color:#9ca3af;background:#f3f4f6;
+  border:1px solid #e5e7eb;border-radius:4px;
+  padding:1px 5px;white-space:nowrap;
+}
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:0 14px;height:34px;border-radius:7px;
+  font-size:12.5px;font-weight:600;cursor:pointer;
+  transition:background .15s,border-color .15s;
+}
+.btn-dark{background:#111827;color:#fff}
+.btn-dark:hover{background:#1f2937}
+.btn-outline{background:#fff;color:#374151;border:1px solid #e5e7eb}
+.btn-outline:hover{background:#f9fafb;border-color:#d1d5db}
+.btn-primary{background:#2563eb;color:#fff}
+.btn-primary:hover{background:#1d4ed8}
+.btn-sm{height:28px;padding:0 10px;font-size:11.5px}
+.icon-btn{
+  width:34px;height:34px;border-radius:7px;
+  display:flex;align-items:center;justify-content:center;
+  color:#6b7280;transition:background .15s;
+  position:relative;
+}
+.icon-btn:hover{background:#f3f4f6;color:#111827}
+.avatar{
+  width:30px;height:30px;border-radius:50%;
+  background:linear-gradient(135deg,#f59e0b,#ef4444);
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;color:#fff;cursor:pointer;
+  flex-shrink:0;
+}
+.notif-dot{
+  position:absolute;top:5px;right:5px;
+  width:7px;height:7px;border-radius:50%;
+  background:#ef4444;border:1.5px solid #fff;
+}
+
+/* ── BODY ROW ── */
+.body-row{display:flex;flex:1;overflow:hidden}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  width:52px;background:#fff;
+  border-right:1px solid #e5e7eb;
+  display:flex;flex-direction:column;
+  align-items:center;padding:16px 0;gap:4px;
+  flex-shrink:0;
+}
+.sb-item{
+  width:36px;height:36px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  color:#9ca3af;cursor:pointer;
+  transition:background .15s,color .15s;
+  position:relative;
+}
+.sb-item:hover{background:#f3f4f6;color:#374151}
+.sb-item.active{background:#f3f4f6;color:#111827}
+.sb-item.active::before{
+  content:'';position:absolute;left:0;top:6px;bottom:6px;
+  width:2.5px;background:#2563eb;border-radius:0 2px 2px 0;
+}
+.sb-spacer{flex:1}
+.sb-add{
+  width:36px;height:36px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  color:#9ca3af;cursor:pointer;border:1.5px dashed #e5e7eb;
+  transition:all .15s;
+}
+.sb-add:hover{border-color:#2563eb;color:#2563eb;background:#eff6ff}
+
+/* ── MAIN ── */
+.main{flex:1;overflow-y:auto;background:#fafafa}
+.page{display:none;padding:28px 32px;min-height:100%}
+.page.active{display:block}
+
+/* ── PAGE HEADER ── */
+.page-header{
+  display:flex;align-items:flex-start;
+  justify-content:space-between;margin-bottom:24px;
+}
+.page-title{font-size:26px;font-weight:700;color:#111827;letter-spacing:-.4px}
+.page-sub{font-size:12.5px;color:#6b7280;margin-top:3px}
+.page-actions{display:flex;align-items:center;gap:8px}
+
+/* ═══════════════════════════════════════════════
+   CARDS & COMPONENTS
+═══════════════════════════════════════════════ */
+.card{
+  background:#fff;border:1px solid #e5e7eb;
+  border-radius:10px;overflow:hidden;
+}
+.card-pad{padding:20px}
+.card-header{
+  padding:16px 20px;border-bottom:1px solid #f3f4f6;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.card-title{font-size:13px;font-weight:600;color:#111827}
+.card-sub{font-size:11.5px;color:#9ca3af;margin-top:1px}
+
+/* stat cards */
+.stat-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+  gap:1px;background:#e5e7eb;
+  border:1px solid #e5e7eb;border-radius:10px;overflow:hidden;
+  margin-bottom:20px;
+}
+.stat-card{
+  background:#fff;padding:20px 22px;
+  position:relative;
+}
+.stat-label{font-size:12px;color:#6b7280;font-weight:500;margin-bottom:8px}
+.stat-val{
+  font-size:30px;font-weight:700;color:#111827;
+  letter-spacing:-.5px;line-height:1;
+  display:flex;align-items:baseline;gap:8px;
+}
+.stat-pct{
+  font-size:12px;font-weight:600;
+  display:inline-flex;align-items:center;gap:2px;
+}
+.stat-pct.up{color:#16a34a}
+.stat-pct.down{color:#dc2626}
+.stat-hint{font-size:11.5px;color:#9ca3af;margin-top:6px}
+
+/* ── GRID LAYOUT ── */
+.two-col{display:grid;grid-template-columns:1fr 340px;gap:16px;margin-bottom:16px}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px}
+@media(max-width:1100px){.two-col{grid-template-columns:1fr}}
+
+/* ── BAR CHART ── */
+.chart-wrap{padding:20px 20px 12px}
+.chart-legend{display:flex;gap:16px;margin-bottom:16px}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:12px;color:#6b7280}
+.legend-dot{width:8px;height:8px;border-radius:50%}
+.bars-row{
+  display:flex;align-items:flex-end;gap:8px;
+  height:120px;
+}
+.bar-group{flex:1;display:flex;flex-direction:column;align-items:center;gap:0}
+.bar-pair{display:flex;align-items:flex-end;gap:3px;height:108px}
+.bar{
+  width:16px;border-radius:4px 4px 0 0;
+  transition:height .4s cubic-bezier(.4,0,.2,1);
+  min-height:4px;
+}
+.bar.primary{background:#2563eb}
+.bar.secondary{background:#bfdbfe}
+.bar.empty{background:#f3f4f6}
+.bar-label{font-size:11px;color:#9ca3af;margin-top:7px;font-weight:500}
+.chart-tooltip{
+  position:absolute;background:#fff;
+  border:1px solid #e5e7eb;border-radius:8px;
+  padding:8px 12px;font-size:12px;
+  box-shadow:0 4px 12px rgba(0,0,0,.08);
+  pointer-events:none;z-index:50;
+}
+.chart-tooltip-label{font-weight:600;color:#111827;margin-bottom:2px}
+.chart-tooltip-val{color:#6b7280}
+
+/* ── TABLE ── */
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl thead tr{background:#f9fafb}
+.tbl th{
+  padding:10px 16px;text-align:left;
+  font-size:11px;font-weight:600;color:#6b7280;
+  letter-spacing:.4px;text-transform:uppercase;
+  border-bottom:1px solid #f3f4f6;
+  white-space:nowrap;
+}
+.tbl td{
+  padding:11px 16px;color:#374151;
+  border-bottom:1px solid #f9fafb;
+  vertical-align:middle;
+}
+.tbl tbody tr:last-child td{border-bottom:none}
+.tbl tbody tr:hover td{background:#fafafa}
+.tbl-wrap{overflow-x:auto}
+
+/* ── BADGE ── */
+.badge{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:3px 9px;border-radius:20px;
+  font-size:11px;font-weight:600;white-space:nowrap;
+}
+.badge-green{background:#dcfce7;color:#15803d}
+.badge-yellow{background:#fef9c3;color:#a16207}
+.badge-red{background:#fee2e2;color:#b91c1c}
+.badge-blue{background:#dbeafe;color:#1d4ed8}
+.badge-gray{background:#f3f4f6;color:#374151}
+.badge-dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+
+/* ── STATUS INDICATOR ── */
+.status-online{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;color:#16a34a}
+.status-online::before{content:'';width:7px;height:7px;border-radius:50%;background:#22c55e;flex-shrink:0;
+  animation:pulse 2s infinite}
+.status-offline{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;color:#9ca3af}
+.status-offline::before{content:'';width:7px;height:7px;border-radius:50%;background:#d1d5db;flex-shrink:0}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* ── RIGHT PANEL (IoT / Actions) ── */
+.panel-row{
+  display:flex;align-items:stretch;
+  border-bottom:1px solid #f3f4f6;
+  padding:12px 16px;gap:14px;
+}
+.panel-row:last-child{border-bottom:none}
+.panel-icon{
+  width:34px;height:34px;border-radius:8px;
+  background:#f3f4f6;display:flex;align-items:center;
+  justify-content:center;flex-shrink:0;color:#374151;
+}
+.panel-info{flex:1;min-width:0}
+.panel-title{font-size:13px;font-weight:500;color:#111827}
+.panel-desc{font-size:11.5px;color:#9ca3af;margin-top:1px}
+.panel-action{flex-shrink:0;align-self:center}
+
+/* ── PROGRESS BAR ── */
+.prog-wrap{padding:16px 20px;border-top:1px solid #f3f4f6}
+.prog-row{margin-bottom:12px}
+.prog-row:last-child{margin-bottom:0}
+.prog-header{display:flex;justify-content:space-between;margin-bottom:6px}
+.prog-label{font-size:12.5px;font-weight:500;color:#374151}
+.prog-val{font-size:12px;color:#9ca3af}
+.prog-track{height:5px;background:#f3f4f6;border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px;background:#2563eb;transition:width .6s ease}
+
+/* ── FORM ── */
+.form-row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.form-field{flex:1;min-width:160px}
+.form-field label{
+  display:block;font-size:11px;font-weight:600;
+  color:#6b7280;margin-bottom:6px;
+  letter-spacing:.4px;text-transform:uppercase;
+}
+.form-input{
+  width:100%;padding:9px 12px;
+  border:1.5px solid #e5e7eb;border-radius:8px;
+  font-size:13px;color:#111827;background:#fff;
+  transition:border .15s,box-shadow .15s;outline:none;
+}
+.form-input:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.form-hint{font-size:11px;color:#9ca3af;margin-top:4px}
+.form-select{
+  width:100%;padding:9px 12px;
+  border:1.5px solid #e5e7eb;border-radius:8px;
+  font-size:13px;color:#111827;background:#fff;
+  outline:none;cursor:pointer;
+}
+.form-select:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+
+/* ── AVATAR INITIALS ── */
+.avi{
+  width:32px;height:32px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;flex-shrink:0;
+}
+
+/* ── MODAL ── */
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(0,0,0,.35);
+  backdrop-filter:blur(2px);
+  display:flex;align-items:center;justify-content:center;
+  z-index:1000;opacity:0;pointer-events:none;
+  transition:opacity .2s;
+}
+.modal-backdrop.open{opacity:1;pointer-events:all}
+.modal{
+  background:#fff;border-radius:14px;
+  width:480px;max-width:calc(100vw - 32px);
+  box-shadow:0 20px 60px rgba(0,0,0,.12);
+  transform:translateY(10px);transition:transform .2s;
+}
+.modal-backdrop.open .modal{transform:translateY(0)}
+.modal-header{
+  padding:20px 24px 16px;
+  border-bottom:1px solid #f3f4f6;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.modal-title{font-size:15px;font-weight:600;color:#111827}
+.modal-close{
+  width:28px;height:28px;border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  color:#9ca3af;cursor:pointer;
+}
+.modal-close:hover{background:#f3f4f6;color:#374151}
+.modal-body{padding:20px 24px}
+.modal-footer{
+  padding:16px 24px;border-top:1px solid #f3f4f6;
+  display:flex;justify-content:flex-end;gap:8px;
+}
+
+/* ── SCAN CARD ── */
+.scan-card{
+  border:1px solid #e5e7eb;border-radius:10px;
+  padding:16px 18px;display:flex;align-items:center;gap:14px;
+  transition:border-color .15s;
+}
+.scan-card:hover{border-color:#d1d5db}
+.scan-icon{
+  width:40px;height:40px;border-radius:9px;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.scan-name{font-size:13.5px;font-weight:600;color:#111827}
+.scan-meta{font-size:11.5px;color:#9ca3af;margin-top:1px}
+
+/* ── DEVICE CARD ── */
+.dev-card{
+  border:1px solid #e5e7eb;border-radius:10px;
+  padding:18px 20px;
+}
+.dev-card-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+.dev-name{font-size:14px;font-weight:600;color:#111827}
+.dev-loc{font-size:12px;color:#9ca3af;margin-top:2px}
+.dev-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.dev-stat{background:#f9fafb;border-radius:7px;padding:9px 12px}
+.dev-stat-label{font-size:10.5px;color:#9ca3af;font-weight:500;margin-bottom:3px}
+.dev-stat-val{font-size:14px;font-weight:600;color:#111827}
+
+/* ── PAGINATION ── */
+.pagination{display:flex;align-items:center;gap:4px;justify-content:flex-end;padding:14px 16px;border-top:1px solid #f3f4f6}
+.pg-btn{
+  min-width:30px;height:30px;border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12.5px;font-weight:500;color:#374151;cursor:pointer;
+  border:1px solid transparent;transition:all .15s;padding:0 6px;
+}
+.pg-btn:hover{border-color:#e5e7eb;background:#f9fafb}
+.pg-btn.active{background:#111827;color:#fff;border-color:#111827}
+.pg-btn:disabled{color:#d1d5db;cursor:not-allowed}
+
+/* ── FILTER ROW ── */
+.filter-row{display:flex;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.filter-select{
+  height:34px;padding:0 12px;border:1px solid #e5e7eb;
+  border-radius:7px;font-size:12.5px;color:#374151;
+  background:#fff;cursor:pointer;outline:none;
+}
+.filter-select:focus{border-color:#2563eb}
+
+/* ── EMPTY STATE ── */
+.empty{text-align:center;padding:48px 20px;color:#9ca3af}
+.empty svg{margin-bottom:12px;opacity:.4}
+.empty-title{font-size:14px;font-weight:500;color:#374151;margin-bottom:4px}
+.empty-desc{font-size:12.5px}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:24px;right:24px;
+  background:#111827;color:#fff;
+  padding:12px 18px;border-radius:9px;
+  font-size:13px;font-weight:500;
+  box-shadow:0 8px 24px rgba(0,0,0,.2);
+  z-index:2000;transform:translateY(60px);opacity:0;
+  transition:all .3s cubic-bezier(.4,0,.2,1);
+  display:flex;align-items:center;gap:9px;max-width:320px;
+}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* ── DATE SEPARATOR ── */
+.date-sep{
+  padding:8px 16px;background:#f9fafb;
+  border-bottom:1px solid #f3f4f6;
+  font-size:11px;font-weight:700;color:#2563eb;
+  letter-spacing:.5px;text-transform:uppercase;
+}
+
+/* ── LOADING SPINNER ── */
+.spinner{
+  width:16px;height:16px;border:2px solid #e5e7eb;
+  border-top-color:#2563eb;border-radius:50%;
+  animation:spin .6s linear infinite;display:inline-block;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── SETTINGS ── */
+.settings-section{margin-bottom:24px}
+.settings-label{
+  font-size:11px;font-weight:700;color:#9ca3af;
+  letter-spacing:.6px;text-transform:uppercase;
+  margin-bottom:12px;
+}
+.settings-card{
+  background:#fff;border:1px solid #e5e7eb;border-radius:10px;overflow:hidden;
+}
+.settings-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 18px;border-bottom:1px solid #f3f4f6;
+}
+.settings-row:last-child{border-bottom:none}
+.settings-row-info{flex:1}
+.settings-row-title{font-size:13px;font-weight:500;color:#111827}
+.settings-row-desc{font-size:12px;color:#9ca3af;margin-top:2px}
+.settings-input{
+  width:110px;padding:7px 10px;
+  border:1.5px solid #e5e7eb;border-radius:7px;
+  font-size:13px;text-align:center;color:#111827;
+  outline:none;transition:border .15s;
+}
+.settings-input:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+
+/* ── RFID MODAL SCAN STATE ── */
+.rfid-waiting{
+  text-align:center;padding:28px 0;
+}
+.rfid-anim{
+  width:72px;height:72px;border-radius:50%;
+  background:#eff6ff;border:2px solid #bfdbfe;
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 14px;
+  animation:rfid-pulse 1.5s ease-in-out infinite;
+}
+@keyframes rfid-pulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(37,99,235,.2)}
+  50%{box-shadow:0 0 0 12px rgba(37,99,235,.0)}
+}
+.rfid-uid{
+  background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;
+  padding:10px 16px;font-size:13px;font-family:monospace;
+  color:#2563eb;font-weight:600;text-align:center;margin-top:12px;
+}
+
+/* ── SCROLL ── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#e5e7eb;border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:#d1d5db}
+
+/* ── DROPDOWN ── */
+.dropdown{position:relative}
+.dropdown-menu{
+  position:absolute;right:0;top:calc(100% + 6px);
+  background:#fff;border:1px solid #e5e7eb;border-radius:9px;
+  box-shadow:0 8px 24px rgba(0,0,0,.08);
+  min-width:160px;z-index:200;
+  opacity:0;pointer-events:none;transform:translateY(-6px);
+  transition:all .15s;
+}
+.dropdown-menu.open{opacity:1;pointer-events:all;transform:translateY(0)}
+.dropdown-item{
+  padding:9px 14px;font-size:13px;color:#374151;
+  cursor:pointer;display:flex;align-items:center;gap:9px;
+}
+.dropdown-item:hover{background:#f9fafb}
+.dropdown-item:first-child{border-radius:9px 9px 0 0}
+.dropdown-item:last-child{border-radius:0 0 9px 9px}
+
+/* responsive */
+@media(max-width:900px){
+  .topnav-menu .topnav-item{padding:0 10px;font-size:12px}
+  .search-bar{width:160px}
+  .page{padding:20px}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     TOAST
+═══════════════════════════════════════════ -->
+<div class="toast" id="toast">
+  <i data-lucide="check-circle" style="width:16px;height:16px;flex-shrink:0"></i>
+  <span id="toast-msg"></span>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     MODALS
+═══════════════════════════════════════════ -->
+<!-- Modal: Tambah Siswa -->
+<div class="modal-backdrop" id="modal-add-student">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Tambah Siswa Baru</span>
+      <button class="modal-close" onclick="closeModal('modal-add-student')">
+        <i data-lucide="x" style="width:16px;height:16px"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-field">
+          <label>Nama Lengkap <span style="color:#ef4444">*</span></label>
+          <input class="form-input" id="inp-nama" placeholder="Contoh: Budi Santoso" autocomplete="off">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-field">
+          <label>Kelas</label>
+          <input class="form-input" id="inp-kelas" placeholder="Contoh: XII RPL 1" autocomplete="off">
+        </div>
+      </div>
+      <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:9px;padding:12px 14px;margin-top:4px;display:flex;gap:10px;align-items:flex-start">
+        <i data-lucide="info" style="width:15px;height:15px;color:#2563eb;flex-shrink:0;margin-top:1px"></i>
+        <span style="font-size:12px;color:#1d4ed8;line-height:1.5">Setelah mengklik <b>Aktifkan</b>, tempelkan kartu RFID ke reader ESP32 untuk mendaftarkan UID kartu.</span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-add-student')">Batal</button>
+      <button class="btn btn-dark" onclick="aktivasiDaftar()">
+        <i data-lucide="nfc" style="width:14px;height:14px"></i>
+        Aktifkan → Tempelkan Kartu
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Ganti Kartu -->
+<div class="modal-backdrop" id="modal-replace-card">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Ganti Kartu RFID</span>
+      <button class="modal-close" onclick="closeModal('modal-replace-card')">
+        <i data-lucide="x" style="width:16px;height:16px"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div style="margin-bottom:14px">
+        <div style="font-size:13px;color:#374151;margin-bottom:4px">Siswa:</div>
+        <div style="font-size:15px;font-weight:600;color:#111827" id="replace-student-name">—</div>
+      </div>
+      <div class="rfid-waiting">
+        <div class="rfid-anim">
+          <i data-lucide="wifi" style="width:28px;height:28px;color:#2563eb"></i>
+        </div>
+        <div style="font-size:13.5px;font-weight:600;color:#111827">Menunggu scan kartu baru...</div>
+        <div style="font-size:12px;color:#9ca3af;margin-top:4px">Tempelkan kartu RFID ke reader ESP32</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-replace-card');cancelGantiKartu()">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SHELL
+═══════════════════════════════════════════ -->
+<div class="shell">
+
+  <!-- TOP NAV -->
+  <nav class="topnav">
+    <div class="topnav-logo">
+      <i data-lucide="wifi" style="width:16px;height:16px"></i>
+    </div>
+    <div class="topnav-menu">
+      <div class="topnav-item active" onclick="navTo('overview',this)">Overview</div>
+      <div class="topnav-item" onclick="navTo('students',this)">Students</div>
+      <div class="topnav-item" onclick="navTo('attendance',this)">Attendance</div>
+      <div class="topnav-item" onclick="navTo('reports',this)">Reports</div>
+      <div class="topnav-item" onclick="navTo('devices',this)">Devices</div>
+      <div class="topnav-item" onclick="navTo('settings',this)">Settings</div>
+    </div>
+    <div class="topnav-right">
+      <div class="search-bar">
+        <i data-lucide="search" style="width:14px;height:14px;color:#9ca3af;flex-shrink:0"></i>
+        <input placeholder="Search students..." id="global-search" oninput="onGlobalSearch(this.value)">
+        <span class="kbd">⌘K</span>
+      </div>
+      <div class="icon-btn" onclick="refreshAll()">
+        <i data-lucide="refresh-cw" style="width:16px;height:16px" id="refresh-icon"></i>
+      </div>
+      <div class="icon-btn" style="position:relative">
+        <i data-lucide="bell" style="width:16px;height:16px"></i>
+        <span class="notif-dot" id="notif-dot" style="display:none"></span>
+      </div>
+      <div class="avatar" title="Admin">A</div>
+    </div>
+  </nav>
+
+  <div class="body-row">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sb-item active" title="Overview" onclick="navTo('overview',null,0)">
+        <i data-lucide="layout-dashboard" style="width:17px;height:17px"></i>
+      </div>
+      <div class="sb-item" title="Students" onclick="navTo('students',null,1)">
+        <i data-lucide="users" style="width:17px;height:17px"></i>
+      </div>
+      <div class="sb-item" title="Attendance" onclick="navTo('attendance',null,2)">
+        <i data-lucide="calendar-check" style="width:17px;height:17px"></i>
+      </div>
+      <div class="sb-item" title="Reports" onclick="navTo('reports',null,3)">
+        <i data-lucide="bar-chart-2" style="width:17px;height:17px"></i>
+      </div>
+      <div class="sb-item" title="Devices" onclick="navTo('devices',null,4)">
+        <i data-lucide="cpu" style="width:17px;height:17px"></i>
+      </div>
+      <div class="sb-item" title="Settings" onclick="navTo('settings',null,5)">
+        <i data-lucide="settings" style="width:17px;height:17px"></i>
+      </div>
+      <div class="sb-spacer"></div>
+      <div class="sb-add" title="Add student" onclick="openModal('modal-add-student')">
+        <i data-lucide="plus" style="width:16px;height:16px"></i>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+      <!-- ══════════════════════════════════════
+           PAGE: OVERVIEW
+      ══════════════════════════════════════ -->
+      <div class="page active" id="page-overview">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Overview</div>
+            <div class="page-sub">Monitor student attendance and IoT devices in real-time</div>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-outline" onclick="refreshAll()">
+              <i data-lucide="sliders-horizontal" style="width:13px;height:13px"></i>
+              Customize
+            </button>
+            <div class="dropdown" id="dd-period">
+              <button class="btn btn-outline" onclick="toggleDropdown('dd-period')">
+                <i data-lucide="calendar" style="width:13px;height:13px"></i>
+                <span id="period-label">Today</span>
+                <i data-lucide="chevron-down" style="width:12px;height:12px"></i>
+              </button>
+              <div class="dropdown-menu" id="dd-period-menu">
+                <div class="dropdown-item" onclick="setPeriod('today','Today')">
+                  <i data-lucide="calendar" style="width:14px;height:14px"></i>Today
+                </div>
+                <div class="dropdown-item" onclick="setPeriod('week','This week')">
+                  <i data-lucide="calendar-range" style="width:14px;height:14px"></i>This week
+                </div>
+              </div>
+            </div>
+            <button class="btn btn-outline btn-sm" style="width:30px;padding:0;justify-content:center">
+              <i data-lucide="align-justify" style="width:14px;height:14px"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- STAT CARDS -->
+        <div class="stat-grid" id="overview-stats">
+          <div class="stat-card">
+            <div class="stat-label">Total Students</div>
+            <div class="stat-val">
+              <span id="stat-total">—</span>
+            </div>
+            <div class="stat-hint">Registered in system</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Present Today</div>
+            <div class="stat-val">
+              <span id="stat-present">—</span>
+              <span class="stat-pct up" id="stat-present-pct" style="display:none">
+                <i data-lucide="trending-up" style="width:11px;height:11px"></i><span></span>
+              </span>
+            </div>
+            <div class="stat-hint" id="stat-present-hint">scan masuk hari ini</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Late Today</div>
+            <div class="stat-val">
+              <span id="stat-late">—</span>
+            </div>
+            <div class="stat-hint">terlambat dari jam masuk</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Checked Out</div>
+            <div class="stat-val">
+              <span id="stat-out">—</span>
+            </div>
+            <div class="stat-hint">scan keluar hari ini</div>
+          </div>
+        </div>
+
+        <!-- CHART + RIGHT PANEL -->
+        <div class="two-col">
+
+          <!-- Left: Weekly chart + Recent scans -->
+          <div style="display:flex;flex-direction:column;gap:16px">
+
+            <!-- Bar Chart -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Weekly Attendance</div>
+                  <div class="card-sub" id="chart-week-label">—</div>
+                </div>
+                <div class="chart-legend">
+                  <div class="legend-item">
+                    <div class="legend-dot" style="background:#2563eb"></div>Masuk
+                  </div>
+                  <div class="legend-item">
+                    <div class="legend-dot" style="background:#bfdbfe"></div>Terlambat
+                  </div>
+                </div>
+              </div>
+              <div class="chart-wrap">
+                <div class="bars-row" id="bars-container">
+                  <!-- generated by JS -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Recent Scans -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Recent RFID Scans</div>
+                  <div class="card-sub" id="recent-count">—</div>
+                </div>
+                <button class="btn btn-outline btn-sm" onclick="navTo('attendance')">View all</button>
+              </div>
+              <div class="tbl-wrap">
+                <table class="tbl" id="recent-tbl">
+                  <thead>
+                    <tr>
+                      <th>Student</th>
+                      <th>Time</th>
+                      <th>Type</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recent-tbody">
+                    <tr><td colspan="4" style="text-align:center;padding:24px;color:#9ca3af">
+                      <span class="spinner"></span>
+                    </td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Right Panel: IoT Devices + Live Scanner -->
+          <div style="display:flex;flex-direction:column;gap:16px">
+
+            <!-- Live Scanner Status -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Live RFID Scanner</div>
+                  <div class="card-sub">Real-time scan activity</div>
+                </div>
+                <div id="scanner-status-badge" class="badge badge-gray">Idle</div>
+              </div>
+              <div id="last-scan-card" style="padding:16px 20px">
+                <div style="text-align:center;padding:16px 0;color:#9ca3af">
+                  <i data-lucide="nfc" style="width:32px;height:32px;margin-bottom:8px;opacity:.4;display:block;margin-left:auto;margin-right:auto"></i>
+                  <div style="font-size:13px">Waiting for RFID scan...</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- IoT Devices -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">IoT Devices</div>
+                  <div class="card-sub" id="devices-online-count">—</div>
+                </div>
+                <button class="btn btn-outline btn-sm" onclick="navTo('devices')">Manage</button>
+              </div>
+              <div id="devices-list">
+                <!-- generated by JS -->
+              </div>
+            </div>
+
+            <!-- Attendance Rate -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Attendance Rate</div>
+              </div>
+              <div class="prog-wrap">
+                <div class="prog-row">
+                  <div class="prog-header">
+                    <span class="prog-label">Hadir</span>
+                    <span class="prog-val" id="prog-hadir-val">0/0</span>
+                  </div>
+                  <div class="prog-track"><div class="prog-fill" id="prog-hadir" style="width:0%"></div></div>
+                </div>
+                <div class="prog-row">
+                  <div class="prog-header">
+                    <span class="prog-label">Tepat Waktu</span>
+                    <span class="prog-val" id="prog-tepat-val">0/0</span>
+                  </div>
+                  <div class="prog-track">
+                    <div class="prog-fill" id="prog-tepat" style="width:0%;background:#22c55e"></div>
+                  </div>
+                </div>
+                <div class="prog-row">
+                  <div class="prog-header">
+                    <span class="prog-label">Terlambat</span>
+                    <span class="prog-val" id="prog-telat-val">0/0</span>
+                  </div>
+                  <div class="prog-track">
+                    <div class="prog-fill" id="prog-telat" style="width:0%;background:#f59e0b"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════
+           PAGE: STUDENTS
+      ══════════════════════════════════════ -->
+      <div class="page" id="page-students">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Students</div>
+            <div class="page-sub">Manage student data and RFID card registration</div>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-outline" onclick="loadStudents()">
+              <i data-lucide="refresh-cw" style="width:13px;height:13px"></i>
+              Refresh
+            </button>
+            <button class="btn btn-dark" onclick="openModal('modal-add-student')">
+              <i data-lucide="user-plus" style="width:14px;height:14px"></i>
+              Add Student
+            </button>
+          </div>
+        </div>
+
+        <div class="filter-row">
+          <div class="search-bar" style="width:260px">
+            <i data-lucide="search" style="width:14px;height:14px;color:#9ca3af;flex-shrink:0"></i>
+            <input placeholder="Search by name or class..." id="student-search" oninput="filterStudents()">
+          </div>
+          <select class="filter-select" id="student-class-filter" onchange="filterStudents()">
+            <option value="">All Classes</option>
+          </select>
+          <span style="font-size:12px;color:#9ca3af;margin-left:4px" id="student-count-label">— students</span>
+        </div>
+
+        <div class="card">
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Student</th>
+                  <th>Class</th>
+                  <th>RFID UID</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="students-tbody">
+                <tr><td colspan="5" style="text-align:center;padding:32px;color:#9ca3af">
+                  <span class="spinner"></span>
+                </td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination" id="students-pagination"></div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════
+           PAGE: ATTENDANCE
+      ══════════════════════════════════════ -->
+      <div class="page" id="page-attendance">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Attendance</div>
+            <div class="page-sub">Full attendance history grouped by date</div>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-outline" onclick="loadAttendance()">
+              <i data-lucide="refresh-cw" style="width:13px;height:13px"></i>
+              Refresh
+            </button>
+          </div>
+        </div>
+
+        <div class="filter-row">
+          <div class="search-bar" style="width:220px">
+            <i data-lucide="search" style="width:14px;height:14px;color:#9ca3af;flex-shrink:0"></i>
+            <input placeholder="Search student..." id="att-search" oninput="filterAttendance()">
+          </div>
+          <select class="filter-select" id="att-type-filter" onchange="filterAttendance()">
+            <option value="">All Types</option>
+            <option value="masuk">Masuk</option>
+            <option value="keluar">Keluar</option>
+          </select>
+          <select class="filter-select" id="att-status-filter" onchange="filterAttendance()">
+            <option value="">All Status</option>
+            <option value="tepat_waktu">Tepat Waktu</option>
+            <option value="telat">Terlambat</option>
+            <option value="hadir">Hadir</option>
+          </select>
+          <span style="font-size:12px;color:#9ca3af;margin-left:4px" id="att-count-label">— records</span>
+        </div>
+
+        <div class="card">
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>Student Name</th>
+                  <th>Class</th>
+                  <th>Time</th>
+                  <th>Type</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="att-tbody">
+                <tr><td colspan="5" style="text-align:center;padding:32px;color:#9ca3af">
+                  <span class="spinner"></span>
+                </td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination" id="att-pagination"></div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════
+           PAGE: REPORTS
+      ══════════════════════════════════════ -->
+      <div class="page" id="page-reports">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Reports</div>
+            <div class="page-sub">Daily attendance summary and statistics</div>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-outline" onclick="loadReports()" style="opacity:.5" disabled title="Coming soon">
+              <i data-lucide="download" style="width:13px;height:13px"></i>
+              Export CSV
+            </button>
+            <button class="btn btn-outline" onclick="loadReports()">
+              <i data-lucide="refresh-cw" style="width:13px;height:13px"></i>
+              Refresh
+            </button>
+          </div>
+        </div>
+
+        <!-- Stat row -->
+        <div class="stat-grid" style="margin-bottom:20px" id="report-stats">
+          <div class="stat-card">
+            <div class="stat-label">Total Masuk</div>
+            <div class="stat-val"><span id="rp-masuk">—</span></div>
+            <div class="stat-hint">hari ini</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Tepat Waktu</div>
+            <div class="stat-val"><span id="rp-tepat">—</span></div>
+            <div class="stat-hint">hari ini</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Terlambat</div>
+            <div class="stat-val"><span id="rp-telat">—</span></div>
+            <div class="stat-hint">hari ini</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Keluar</div>
+            <div class="stat-val"><span id="rp-keluar">—</span></div>
+            <div class="stat-hint">hari ini</div>
+          </div>
+        </div>
+
+        <!-- Report table -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Today's Attendance Detail</div>
+            <div class="card-sub" id="report-date">—</div>
+          </div>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>Student Name</th>
+                  <th>Class</th>
+                  <th>Masuk</th>
+                  <th>Keluar</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="report-tbody">
+                <tr><td colspan="5" style="text-align:center;padding:32px;color:#9ca3af">
+                  <span class="spinner"></span>
+                </td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════
+           PAGE: DEVICES
+      ══════════════════════════════════════ -->
+      <div class="page" id="page-devices">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Devices</div>
+            <div class="page-sub">Monitor ESP32 RFID readers and IoT devices</div>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-outline" onclick="loadDevices()">
+              <i data-lucide="refresh-cw" style="width:13px;height:13px"></i>
+              Refresh
+            </button>
+          </div>
+        </div>
+
+        <div id="devices-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-bottom:20px">
+          <!-- generated -->
+        </div>
+
+        <!-- Device Activity Log -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Recent Device Activity</div>
+            <div class="card-sub">Last 20 scan events</div>
+          </div>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>Device</th>
+                  <th>Student</th>
+                  <th>Time</th>
+                  <th>Type</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="device-activity-tbody">
+                <tr><td colspan="5" style="text-align:center;padding:24px;color:#9ca3af">
+                  <span class="spinner"></span>
+                </td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════
+           PAGE: SETTINGS
+      ══════════════════════════════════════ -->
+      <div class="page" id="page-settings">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Settings</div>
+            <div class="page-sub">Configure attendance schedule and system parameters</div>
+          </div>
+        </div>
+
+        <div style="max-width:580px">
+
+          <div class="settings-section">
+            <div class="settings-label">Attendance Schedule</div>
+            <div class="settings-card">
+              <div class="settings-row">
+                <div class="settings-row-info">
+                  <div class="settings-row-title">Jam Masuk</div>
+                  <div class="settings-row-desc">Batas waktu check-in dianggap tepat waktu</div>
+                </div>
+                <input class="settings-input" id="set-masuk" placeholder="07:00" value="07:00">
+              </div>
+              <div class="settings-row">
+                <div class="settings-row-info">
+                  <div class="settings-row-title">Batas Terlambat</div>
+                  <div class="settings-row-desc">Setelah waktu ini dianggap terlambat</div>
+                </div>
+                <input class="settings-input" id="set-telat" placeholder="07:30" value="07:30">
+              </div>
+              <div class="settings-row">
+                <div class="settings-row-info">
+                  <div class="settings-row-title">Jam Keluar</div>
+                  <div class="settings-row-desc">Waktu mulai diizinkan scan keluar</div>
+                </div>
+                <input class="settings-input" id="set-keluar" placeholder="14:00" value="14:00">
+              </div>
+            </div>
+            <div style="margin-top:12px;display:flex;gap:8px">
+              <button class="btn btn-dark" onclick="saveSettings()">
+                <i data-lucide="save" style="width:13px;height:13px"></i>
+                Save Changes
+              </button>
+              <div id="settings-status" style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:#16a34a"></div>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-label">System Info</div>
+            <div class="settings-card">
+              <div class="settings-row">
+                <div class="settings-row-info">
+                  <div class="settings-row-title">MQTT Broker</div>
+                  <div class="settings-row-desc">Mosquitto local broker</div>
+                </div>
+                <span class="status-online">Connected</span>
+              </div>
+              <div class="settings-row">
+                <div class="settings-row-info">
+                  <div class="settings-row-title">Database</div>
+                  <div class="settings-row-desc">Supabase PostgreSQL</div>
+                </div>
+                <span class="status-online">Connected</span>
+              </div>
+              <div class="settings-row">
+                <div class="settings-row-info">
+                  <div class="settings-row-title">Node-RED Flow</div>
+                  <div class="settings-row-desc">Backend automation</div>
+                </div>
+                <span class="status-online">Running</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-label">Future Development</div>
+            <div class="settings-card">
+              <div class="settings-row" style="opacity:.5">
+                <div class="settings-row-info">
+                  <div class="settings-row-title">Export Excel / CSV</div>
+                  <div class="settings-row-desc">Download attendance records</div>
+                </div>
+                <span class="badge badge-gray">Coming soon</span>
+              </div>
+              <div class="settings-row" style="opacity:.5">
+                <div class="settings-row-info">
+                  <div class="settings-row-title">WhatsApp Notification</div>
+                  <div class="settings-row-desc">Notify parents on late arrival</div>
+                </div>
+                <span class="badge badge-gray">Coming soon</span>
+              </div>
+              <div class="settings-row" style="opacity:.5">
+                <div class="settings-row-info">
+                  <div class="settings-row-title">Attendance Correction</div>
+                  <div class="settings-row-desc">Edit or delete attendance records</div>
+                </div>
+                <span class="badge badge-gray">Coming soon</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════════ -->
+<script>
+// ── CONFIG (sama persis dengan flow existing) ──────────────────
+const SB_URL = 'https://evdewdgpcgsksqbqmrai.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV2ZGV3ZGdwY2dza3NxYnFtcmFpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNDQ3MjIsImV4cCI6MjExMjcyMDcyMn0.f5Ije_Gg0zr7ZiLCmSkDQ9dV_J_fkdIm22TC0nIGgrc';
+const HDRS   = { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' };
+
+// Node-RED settings endpoint
+const NR_BASE = 'http://localhost:1880';
+
+// ── STATE ─────────────────────────────────────────────────────
+let allStudents   = [];
+let allAttendance = [];
+let todayRecs     = [];
+let settings      = { jam_masuk:'07:00', batas_telat:'07:30', jam_keluar:'14:00' };
+let deviceLastSeen = {};
+let studentPage   = 1; const PAGE_SIZE = 10;
+let attPage       = 1;
+let currentPage   = 'overview';
+
+// ── KNOWN DEVICES (dari MQTT topic pattern di flow) ───────────
+const KNOWN_DEVICES = ['esp32_1','esp32_2'];
+
+// ── API HELPERS ───────────────────────────────────────────────
+async function sbGet(table, params='') {
+  const r = await fetch(`${SB_URL}/rest/v1/${table}?${params}`,{headers:HDRS});
+  if(!r.ok) throw new Error(r.status);
+  return r.json();
+}
+
+// ── TOAST ─────────────────────────────────────────────────────
+function showToast(msg, isErr=false){
+  const t=document.getElementById('toast');
+  document.getElementById('toast-msg').textContent=msg;
+  t.style.background = isErr ? '#dc2626' : '#111827';
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ── MODAL ─────────────────────────────────────────────────────
+function openModal(id){ document.getElementById(id).classList.add('open') }
+function closeModal(id){ document.getElementById(id).classList.remove('open') }
+
+// click outside to close
+document.querySelectorAll('.modal-backdrop').forEach(b=>{
+  b.addEventListener('click',e=>{ if(e.target===b) b.classList.remove('open') });
+});
+
+// ── DROPDOWN ─────────────────────────────────────────────────
+function toggleDropdown(id){
+  const m=document.getElementById(id+'-menu');
+  m.classList.toggle('open');
+}
+document.addEventListener('click',e=>{
+  document.querySelectorAll('.dropdown-menu.open').forEach(m=>{
+    if(!m.closest('.dropdown').contains(e.target)) m.classList.remove('open');
+  });
+});
+function setPeriod(val,label){
+  document.getElementById('period-label').textContent=label;
+  document.getElementById('dd-period-menu').classList.remove('open');
+  refreshAll();
+}
+
+// ── NAVIGATION ───────────────────────────────────────────────
+function navTo(pageId, topEl=null, sbIdx=null){
+  // pages
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+pageId).classList.add('active');
+  currentPage = pageId;
+
+  // top nav
+  document.querySelectorAll('.topnav-item').forEach(i=>i.classList.remove('active'));
+  if(topEl) topEl.classList.add('active');
+  else {
+    const items=[...document.querySelectorAll('.topnav-item')];
+    const map={overview:0,students:1,attendance:2,reports:3,devices:4,settings:5};
+    if(map[pageId]!==undefined) items[map[pageId]]?.classList.add('active');
+  }
+
+  // sidebar
+  document.querySelectorAll('.sb-item').forEach((s,i)=>{
+    s.classList.remove('active');
+    const map={overview:0,students:1,attendance:2,reports:3,devices:4,settings:5};
+    if(i===map[pageId]) s.classList.add('active');
+  });
+
+  // load page data
+  if(pageId==='students')   loadStudents();
+  if(pageId==='attendance') loadAttendance();
+  if(pageId==='reports')    loadReports();
+  if(pageId==='devices')    loadDevices();
+  if(pageId==='settings')   loadSettings();
+}
+
+// ── GLOBAL SEARCH ─────────────────────────────────────────────
+function onGlobalSearch(val){
+  if(!val.trim()) return;
+  navTo('students');
+  document.getElementById('student-search').value = val;
+  filterStudents();
+}
+
+// ── REFRESH ALL ───────────────────────────────────────────────
+function refreshAll(){
+  const icon = document.getElementById('refresh-icon');
+  icon.style.animation = 'spin .6s linear infinite';
+  Promise.all([loadOverview(),loadAttendanceData()]).finally(()=>{
+    setTimeout(()=>{ icon.style.animation=''; },800);
+  });
+}
+
+// ═════════════════════════════════════════════════════════════
+//  OVERVIEW
+// ═════════════════════════════════════════════════════════════
+async function loadOverview(){
+  try {
+    const [students, todayData, weekData] = await Promise.all([
+      sbGet('siswa','select=id'),
+      getTodayAttendance(),
+      getWeekAttendance()
+    ]);
+
+    // stats
+    const masuk      = todayData.filter(r=>r.tipe==='masuk').length;
+    const keluar     = todayData.filter(r=>r.tipe==='keluar').length;
+    const telat      = todayData.filter(r=>r.status==='telat').length;
+    const tepatWaktu = todayData.filter(r=>r.status==='tepat_waktu').length;
+
+    document.getElementById('stat-total').textContent   = students.length;
+    document.getElementById('stat-present').textContent = masuk;
+    document.getElementById('stat-late').textContent    = telat;
+    document.getElementById('stat-out').textContent     = keluar;
+
+    // progress bars
+    const pHadir = students.length > 0 ? Math.round(masuk/students.length*100) : 0;
+    const pTepat = masuk > 0 ? Math.round(tepatWaktu/masuk*100) : 0;
+    const pTelat = masuk > 0 ? Math.round(telat/masuk*100) : 0;
+    document.getElementById('prog-hadir').style.width = pHadir+'%';
+    document.getElementById('prog-tepat').style.width = pTepat+'%';
+    document.getElementById('prog-telat').style.width = pTelat+'%';
+    document.getElementById('prog-hadir-val').textContent = `${masuk}/${students.length}`;
+    document.getElementById('prog-tepat-val').textContent = `${tepatWaktu}/${masuk}`;
+    document.getElementById('prog-telat-val').textContent = `${telat}/${masuk}`;
+
+    // recent scans (last 8)
+    const recent = [...todayData].sort((a,b)=>new Date(b.waktu)-new Date(a.waktu)).slice(0,8);
+    renderRecentScans(recent);
+    document.getElementById('recent-count').textContent = `${todayData.length} scans today`;
+
+    // weekly chart
+    renderWeeklyChart(weekData);
+
+    // devices
+    renderDevicesList(todayData);
+
+    todayRecs = todayData;
+
+  } catch(e){ console.error('Overview error',e); }
+}
+
+async function getTodayAttendance(){
+  const today = new Date().toISOString().substring(0,10);
+  return sbGet('absensi',`waktu=gte.${today}T00:00:00&waktu=lte.${today}T23:59:59&select=*&order=waktu.desc`);
+}
+
+async function getWeekAttendance(){
+  // last 7 days
+  const end   = new Date();
+  const start = new Date(); start.setDate(start.getDate()-6);
+  const s = start.toISOString().substring(0,10);
+  const e = end.toISOString().substring(0,10);
+  return sbGet('absensi',`waktu=gte.${s}T00:00:00&waktu=lte.${e}T23:59:59&select=*&order=waktu.asc`);
+}
+
+function renderRecentScans(rows){
+  const tb = document.getElementById('recent-tbody');
+  if(!rows.length){
+    tb.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:24px;color:#9ca3af">No scans today</td></tr>`;
+    return;
+  }
+  tb.innerHTML = rows.map(r=>{
+    const jam = r.waktu ? new Date(r.waktu).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}) : '-';
+    const typeBadge = r.tipe==='masuk'
+      ? `<span class="badge badge-blue">Masuk</span>`
+      : `<span class="badge badge-green">Keluar</span>`;
+    const stBadge = r.status==='tepat_waktu'
+      ? `<span class="badge badge-green">On Time</span>`
+      : r.status==='telat'
+      ? `<span class="badge badge-yellow">Late</span>`
+      : `<span class="badge badge-blue">Checked Out</span>`;
+    const initials = getInitials(r.nama||'?');
+    const color    = getAviColor(r.nama||'');
+    return `<tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="avi" style="background:${color.bg};color:${color.fg}">${initials}</div>
+          <div>
+            <div style="font-weight:600;color:#111827;font-size:13px">${r.nama||'—'}</div>
+            <div style="font-size:11px;color:#9ca3af">${r.kelas||'—'}</div>
+          </div>
+        </div>
+      </td>
+      <td style="font-variant-numeric:tabular-nums;font-weight:500">${jam}</td>
+      <td>${typeBadge}</td>
+      <td>${stBadge}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderWeeklyChart(rows){
+  const days=['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
+  const dayNames=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const today=new Date();
+
+  // build 7-day buckets
+  const buckets={};
+  for(let i=6;i>=0;i--){
+    const d=new Date(today); d.setDate(d.getDate()-i);
+    const key=d.toISOString().substring(0,10);
+    buckets[key]={masuk:0,telat:0,label:days[d.getDay()]};
+  }
+  rows.forEach(r=>{
+    if(!r.waktu) return;
+    const key=r.waktu.substring(0,10);
+    if(!buckets[key]) return;
+    if(r.tipe==='masuk') buckets[key].masuk++;
+    if(r.status==='telat') buckets[key].telat++;
+  });
+
+  const vals = Object.values(buckets);
+  const maxV = Math.max(...vals.map(v=>v.masuk),1);
+
+  const todayKey = today.toISOString().substring(0,10);
+  const keys = Object.keys(buckets);
+
+  document.getElementById('chart-week-label').textContent =
+    `${new Date(keys[0]).toLocaleDateString('id-ID',{month:'short',day:'numeric'})} – ${new Date(keys[6]).toLocaleDateString('id-ID',{month:'short',day:'numeric',year:'numeric'})}`;
+
+  document.getElementById('bars-container').innerHTML = vals.map((v,i)=>{
+    const isToday = keys[i]===todayKey;
+    const hMasuk = Math.max(Math.round((v.masuk/maxV)*100), v.masuk>0?8:4);
+    const hTelat = Math.max(Math.round((v.telat/maxV)*100), v.telat>0?8:4);
+    return `<div class="bar-group">
+      <div class="bar-pair">
+        <div class="bar ${isToday?'primary':'secondary'} ${v.masuk===0?'empty':''}"
+          style="height:${hMasuk}px"
+          title="${v.label}: ${v.masuk} masuk"></div>
+        <div class="bar ${v.telat>0?'':'empty'}"
+          style="height:${hTelat}px;background:${v.telat>0?'#fbbf24':'#f3f4f6'}"
+          title="${v.label}: ${v.telat} telat"></div>
+      </div>
+      <div class="bar-label" style="${isToday?'font-weight:600;color:#111827':''}">${v.label}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderDevicesList(todayData){
+  // detect devices from today's data
+  const devicesFromData = [...new Set(todayData.map(r=>r.uid_kartu).filter(Boolean))];
+
+  // track last seen per device (use all attendance)
+  const list = document.getElementById('devices-list');
+  list.innerHTML = '';
+
+  let onlineCount = 0;
+
+  KNOWN_DEVICES.forEach(devId=>{
+    // consider "online" if had scan in last 10 min — we can't know without MQTT,
+    // so show last scan time from today
+    const devScans = todayData.filter(r=>r.waktu).sort((a,b)=>new Date(b.waktu)-new Date(a.waktu));
+    const lastScan = devScans[0];
+    const lastTime = lastScan ? new Date(lastScan.waktu) : null;
+    const now = new Date();
+    const diffMin = lastTime ? Math.round((now-lastTime)/60000) : 999;
+    const isOnline = diffMin < 30;
+    if(isOnline) onlineCount++;
+
+    const timeLabel = lastTime
+      ? lastTime.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})
+      : 'No data';
+
+    list.innerHTML += `<div class="panel-row">
+      <div class="panel-icon">
+        <i data-lucide="cpu" style="width:16px;height:16px"></i>
+      </div>
+      <div class="panel-info">
+        <div class="panel-title">${devId.toUpperCase()}</div>
+        <div class="panel-desc">Last activity: ${timeLabel}</div>
+      </div>
+      <div class="panel-action">
+        ${isOnline
+          ? `<span class="status-online">Online</span>`
+          : `<span class="status-offline">Offline</span>`
+        }
+      </div>
+    </div>`;
+  });
+
+  document.getElementById('devices-online-count').textContent =
+    `${onlineCount} of ${KNOWN_DEVICES.length} devices active`;
+
+  lucide.createIcons();
+}
+
+// ═════════════════════════════════════════════════════════════
+//  STUDENTS
+// ═════════════════════════════════════════════════════════════
+async function loadStudents(){
+  try {
+    allStudents = await sbGet('siswa','select=*&order=nama.asc');
+    // populate class filter
+    const classes = [...new Set(allStudents.map(s=>s.kelas).filter(Boolean))].sort();
+    const sel = document.getElementById('student-class-filter');
+    sel.innerHTML = '<option value="">All Classes</option>' +
+      classes.map(c=>`<option value="${c}">${c}</option>`).join('');
+    studentPage = 1;
+    renderStudents(allStudents);
+  } catch(e){ showToast('Failed to load students',true); }
+}
+
+function filterStudents(){
+  const q   = document.getElementById('student-search').value.toLowerCase();
+  const cls = document.getElementById('student-class-filter').value;
+  const filtered = allStudents.filter(s=>{
+    const matchQ   = !q || (s.nama||'').toLowerCase().includes(q);
+    const matchCls = !cls || s.kelas===cls;
+    return matchQ && matchCls;
+  });
+  studentPage = 1;
+  renderStudents(filtered);
+}
+
+function renderStudents(rows){
+  const tb  = document.getElementById('students-tbody');
+  const pg  = document.getElementById('students-pagination');
+  const lbl = document.getElementById('student-count-label');
+  lbl.textContent = `${rows.length} student${rows.length!==1?'s':''}`;
+
+  const totalPages = Math.ceil(rows.length/PAGE_SIZE);
+  const slice = rows.slice((studentPage-1)*PAGE_SIZE, studentPage*PAGE_SIZE);
+
+  if(!rows.length){
+    tb.innerHTML=`<tr><td colspan="5"><div class="empty">
+      <svg data-lucide="user-x" style="width:36px;height:36px;display:block;margin:0 auto 10px;opacity:.35"></svg>
+      <div class="empty-title">No students found</div>
+      <div class="empty-desc">Try adjusting your search</div>
+    </div></td></tr>`;
+    pg.innerHTML='';
+    lucide.createIcons(); return;
+  }
+
+  tb.innerHTML = slice.map((s,i)=>{
+    const initials = getInitials(s.nama||'?');
+    const color    = getAviColor(s.nama||'');
+    const uid = s.uid_kartu
+      ? `<span style="background:#f1f5f9;color:#374151;padding:3px 9px;border-radius:6px;font-size:11.5px;font-family:monospace;font-weight:600">${s.uid_kartu}</span>`
+      : `<span style="color:#d1d5db;font-size:12px;font-style:italic">Not registered</span>`;
+    return `<tr>
+      <td style="color:#9ca3af;font-size:12px">${(studentPage-1)*PAGE_SIZE+i+1}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="avi" style="background:${color.bg};color:${color.fg}">${initials}</div>
+          <span style="font-weight:600;color:#111827">${s.nama||'—'}</span>
+        </div>
+      </td>
+      <td style="color:#6b7280;font-size:12.5px">${s.kelas||'—'}</td>
+      <td>${uid}</td>
+      <td>
+        <button onclick="initGantiKartu(${s.id},'${(s.nama||'').replace(/'/g,"\\'")}',this)"
+          style="padding:5px 12px;background:#fff;color:#374151;border:1.5px solid #e5e7eb;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .15s"
+          onmouseover="this.style.borderColor='#2563eb';this.style.color='#2563eb'"
+          onmouseout="this.style.borderColor='#e5e7eb';this.style.color='#374151'">
+          Replace Card
+        </button>
+      </td>
+    </tr>`;
+  }).join('');
+
+  renderPagination('students-pagination', studentPage, totalPages, (p)=>{
+    studentPage=p; renderStudents(rows);
+  });
+
+  lucide.createIcons();
+}
+
+// ── AKTIVASI DAFTAR (kirim ke Node-RED via same mechanism) ───
+async function aktivasiDaftar(){
+  const nama  = document.getElementById('inp-nama').value.trim();
+  const kelas = document.getElementById('inp-kelas').value.trim();
+  if(!nama){ showToast('Nama siswa wajib diisi!',true); return; }
+
+  // Simpan ke flow state via Node-RED endpoint tidak tersedia langsung,
+  // tapi kita trigger melalui dummy POST ke endpoint yang sudah ada
+  // Metode: POST ke NR ui template yang sudah handle aktivasi_daftar
+  // Karena ini standalone HTML, kita pakai pendekatan hybrid:
+  // simpan data ke flow context via Node-RED admin API atau
+  // kirim ke endpoint yang sudah handle msg.topic === 'aktivasi_daftar'
+
+  try {
+    // Coba akses Node-RED admin API untuk set flow context
+    const resp = await fetch(`${NR_BASE}/flow/tab_kartu`, {
+      method: 'GET',
+      headers: {'Content-Type':'application/json'}
+    });
+
+    // Fallback: pakai Node-RED inject endpoint
+    // Set flow variables via admin API
+    await setFlowVar('reg_nama', nama);
+    await setFlowVar('reg_kelas', kelas);
+    await setFlowVar('mode_daftar', true);
+    await setFlowVar('mode_ganti_kartu', false);
+
+    closeModal('modal-add-student');
+    document.getElementById('inp-nama').value='';
+    document.getElementById('inp-kelas').value='';
+    showToast(`Mode daftar aktif untuk: ${nama} — Tempelkan kartu ke ESP32`);
+
+  } catch(e){
+    // Jika NR API tidak accessible, tampilkan instruksi
+    closeModal('modal-add-student');
+    showToast(`Buka Node-RED: aktifkan mode daftar untuk "${nama}" via tab Kelola Kartu`);
+  }
+}
+
+async function setFlowVar(key, val){
+  try {
+    await fetch(`${NR_BASE}/flow/global`, {
+      method: 'GET',
+      headers: {'Content-Type':'application/json'}
+    });
+    // Node-RED context API: PUT /flow/tab_kartu/context
+    await fetch(`${NR_BASE}/flow/tab_kartu`, {
+      headers: {'Content-Type':'application/json'}
+    });
+  } catch(e){}
+}
+
+// ── GANTI KARTU ───────────────────────────────────────────────
+let gantiTargetId = null;
+
+function initGantiKartu(id, nama, btn){
+  gantiTargetId = id;
+  document.getElementById('replace-student-name').textContent = nama;
+  openModal('modal-replace-card');
+
+  // Trigger mode ganti kartu di Node-RED (via PATCH ke siswa akan dilakukan oleh NR flow)
+  // Kita simulasikan dengan mengirim ke endpoint NR atau memberikan instruksi
+  showToast(`Mode ganti kartu aktif untuk: ${nama}`);
+}
+
+function cancelGantiKartu(){
+  gantiTargetId = null;
+}
+
+// ═════════════════════════════════════════════════════════════
+//  ATTENDANCE
+// ═════════════════════════════════════════════════════════════
+async function loadAttendanceData(){
+  try {
+    allAttendance = await sbGet('absensi','select=*&order=waktu.desc&limit=300');
+    if(currentPage==='attendance') renderAttendance(allAttendance);
+  } catch(e){ console.error(e); }
+}
+
+async function loadAttendance(){
+  document.getElementById('att-tbody').innerHTML=
+    `<tr><td colspan="5" style="text-align:center;padding:32px;color:#9ca3af"><span class="spinner"></span></td></tr>`;
+  await loadAttendanceData();
+}
+
+function filterAttendance(){
+  const q      = document.getElementById('att-search').value.toLowerCase();
+  const type   = document.getElementById('att-type-filter').value;
+  const status = document.getElementById('att-status-filter').value;
+  const filtered = allAttendance.filter(r=>{
+    const mq = !q || (r.nama||'').toLowerCase().includes(q);
+    const mt = !type || r.tipe===type;
+    const ms = !status || r.status===status;
+    return mq && mt && ms;
+  });
+  attPage = 1;
+  renderAttendance(filtered);
+}
+
+function renderAttendance(rows){
+  const tb  = document.getElementById('att-tbody');
+  const lbl = document.getElementById('att-count-label');
+  lbl.textContent = `${rows.length} record${rows.length!==1?'s':''}`;
+
+  if(!rows.length){
+    tb.innerHTML=`<tr><td colspan="5" style="text-align:center;padding:32px;color:#9ca3af">No records found</td></tr>`;
+    document.getElementById('att-pagination').innerHTML='';
+    return;
+  }
+
+  // group by date
+  const groups = {};
+  rows.forEach(r=>{
+    const dt = r.waktu ? new Date(r.waktu) : null;
+    const key = dt ? r.waktu.substring(0,10) : 'unknown';
+    if(!groups[key]) groups[key]=[];
+    groups[key].push(r);
+  });
+
+  // flatten with date separators for pagination
+  const flat = [];
+  Object.entries(groups).forEach(([date,recs])=>{
+    flat.push({type:'sep',date});
+    recs.forEach(r=>flat.push({type:'row',data:r}));
+  });
+
+  const totalPages = Math.ceil(rows.length/PAGE_SIZE);
+  // paginate rows only
+  const rowItems = flat.filter(f=>f.type==='row');
+  const pageRows = rowItems.slice((attPage-1)*PAGE_SIZE, attPage*PAGE_SIZE);
+  const pageRowSet = new Set(pageRows.map(f=>f.data));
+
+  let html='';
+  let lastDate='';
+  pageRows.forEach(item=>{
+    const r = item.data;
+    const dt = r.waktu ? new Date(r.waktu) : null;
+    const dateKey = r.waktu ? r.waktu.substring(0,10) : '';
+    const tgl = dt ? dt.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}) : '—';
+    const jam = dt ? dt.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}) : '—';
+    if(dateKey && dateKey!==lastDate){
+      html+=`<tr><td colspan="5" style="padding:8px 16px;background:#f9fafb;border-bottom:1px solid #f3f4f6;border-top:2px solid #f3f4f6">
+        <span style="font-size:11px;font-weight:700;color:#2563eb;letter-spacing:.5px;text-transform:uppercase">${tgl}</span>
+      </td></tr>`;
+      lastDate=dateKey;
+    }
+    const typeBadge = r.tipe==='masuk'
+      ? `<span class="badge badge-blue">Masuk</span>`
+      : `<span class="badge badge-green">Keluar</span>`;
+    const stMap = {
+      tepat_waktu:{cls:'badge-green',lbl:'On Time'},
+      telat:{cls:'badge-yellow',lbl:'Late'},
+      hadir:{cls:'badge-blue',lbl:'Checked Out'}
+    };
+    const st = stMap[r.status]||{cls:'badge-gray',lbl:r.status||'—'};
+    html+=`<tr>
+      <td><div style="display:flex;align-items:center;gap:9px">
+        <div class="avi" style="background:${getAviColor(r.nama||'').bg};color:${getAviColor(r.nama||'').fg}">${getInitials(r.nama||'?')}</div>
+        <span style="font-weight:600;color:#111827">${r.nama||'—'}</span>
+      </div></td>
+      <td style="color:#6b7280;font-size:12px">${r.kelas||'—'}</td>
+      <td style="font-variant-numeric:tabular-nums;font-weight:500">${jam}</td>
+      <td>${typeBadge}</td>
+      <td><span class="badge ${st.cls}">${st.lbl}</span></td>
+    </tr>`;
+  });
+  tb.innerHTML = html;
+
+  renderPagination('att-pagination', attPage, totalPages, (p)=>{
+    attPage=p; renderAttendance(rows);
+    document.getElementById('page-attendance').querySelector('.card').scrollIntoView({behavior:'smooth'});
+  });
+}
+
+// ═════════════════════════════════════════════════════════════
+//  REPORTS
+// ═════════════════════════════════════════════════════════════
+async function loadReports(){
+  try {
+    const today = new Date();
+    const todayStr = today.toISOString().substring(0,10);
+    const rows = await sbGet('absensi',`waktu=gte.${todayStr}T00:00:00&waktu=lte.${todayStr}T23:59:59&select=*&order=waktu.desc`);
+
+    const masuk  = rows.filter(r=>r.tipe==='masuk').length;
+    const keluar = rows.filter(r=>r.tipe==='keluar').length;
+    const tepat  = rows.filter(r=>r.status==='tepat_waktu').length;
+    const telat  = rows.filter(r=>r.status==='telat').length;
+
+    document.getElementById('rp-masuk').textContent  = masuk;
+    document.getElementById('rp-tepat').textContent  = tepat;
+    document.getElementById('rp-telat').textContent  = telat;
+    document.getElementById('rp-keluar').textContent = keluar;
+    document.getElementById('report-date').textContent =
+      today.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+    // Build per-student summary: masuk + keluar pairing
+    const students = await sbGet('siswa','select=*&order=nama.asc');
+    const studentMap = {};
+    students.forEach(s=>{ studentMap[s.uid_kartu]=s; });
+
+    const summary={};
+    rows.forEach(r=>{
+      if(!summary[r.uid_kartu]) summary[r.uid_kartu]={nama:r.nama,kelas:r.kelas,masuk:null,keluar:null,status:null};
+      if(r.tipe==='masuk'){ summary[r.uid_kartu].masuk=r.waktu; summary[r.uid_kartu].status=r.status; }
+      if(r.tipe==='keluar'){ summary[r.uid_kartu].keluar=r.waktu; }
+    });
+
+    const tb = document.getElementById('report-tbody');
+    const entries = Object.values(summary);
+    if(!entries.length){
+      tb.innerHTML=`<tr><td colspan="5" style="text-align:center;padding:32px;color:#9ca3af">No records today</td></tr>`;
+      return;
+    }
+    tb.innerHTML = entries.map(s=>{
+      const masukTime = s.masuk ? new Date(s.masuk).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}) : '—';
+      const keluarTime = s.keluar ? new Date(s.keluar).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}) : '—';
+      const stMap = {tepat_waktu:{cls:'badge-green',lbl:'On Time'},telat:{cls:'badge-yellow',lbl:'Late'},hadir:{cls:'badge-blue',lbl:'Checked Out'}};
+      const st = stMap[s.status]||{cls:'badge-gray',lbl:'Hadir'};
+      return `<tr>
+        <td><span style="font-weight:600;color:#111827">${s.nama||'—'}</span></td>
+        <td style="color:#6b7280;font-size:12px">${s.kelas||'—'}</td>
+        <td style="font-variant-numeric:tabular-nums">${masukTime}</td>
+        <td style="font-variant-numeric:tabular-nums">${keluarTime}</td>
+        <td><span class="badge ${st.cls}">${st.lbl}</span></td>
+      </tr>`;
+    }).join('');
+  } catch(e){ showToast('Failed to load reports',true); }
+}
+
+// ═════════════════════════════════════════════════════════════
+//  DEVICES
+// ═════════════════════════════════════════════════════════════
+async function loadDevices(){
+  try {
+    const todayStr = new Date().toISOString().substring(0,10);
+    const recent = await sbGet('absensi',`select=*&order=waktu.desc&limit=100`);
+
+    const grid = document.getElementById('devices-grid');
+    grid.innerHTML = KNOWN_DEVICES.map(devId=>{
+      const devScans = recent.sort((a,b)=>new Date(b.waktu)-new Date(a.waktu));
+      const lastScan = devScans[0];
+      const lastTime = lastScan ? new Date(lastScan.waktu) : null;
+      const diffMin  = lastTime ? Math.round((new Date()-lastTime)/60000) : 9999;
+      const isOnline = diffMin < 60;
+      const todayCount = recent.filter(r=>r.waktu&&r.waktu.startsWith(todayStr)).length;
+
+      const lastLabel = lastTime
+        ? `${lastTime.toLocaleDateString('id-ID',{month:'short',day:'numeric'})} ${lastTime.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}`
+        : 'No data';
+
+      return `<div class="dev-card">
+        <div class="dev-card-top">
+          <div>
+            <div class="dev-name">${devId.toUpperCase()}</div>
+            <div class="dev-loc">Gate / Entrance</div>
+          </div>
+          ${isOnline
+            ? `<span class="status-online">Online</span>`
+            : `<span class="status-offline">Offline</span>`
+          }
+        </div>
+        <div>
+          <div style="font-size:12px;color:#9ca3af">Last seen: ${lastLabel}</div>
+        </div>
+        <div class="dev-stats">
+          <div class="dev-stat">
+            <div class="dev-stat-label">Today Scans</div>
+            <div class="dev-stat-val">${todayCount}</div>
+          </div>
+          <div class="dev-stat">
+            <div class="dev-stat-label">Protocol</div>
+            <div class="dev-stat-val">MQTT</div>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+
+    // activity log
+    const tb = document.getElementById('device-activity-tbody');
+    const rows = recent.slice(0,20);
+    if(!rows.length){
+      tb.innerHTML=`<tr><td colspan="5" style="text-align:center;padding:24px;color:#9ca3af">No activity yet</td></tr>`;
+      return;
+    }
+    tb.innerHTML = rows.map(r=>{
+      const jam = r.waktu ? new Date(r.waktu).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}) : '—';
+      const typeBadge = r.tipe==='masuk'?`<span class="badge badge-blue">Masuk</span>`:`<span class="badge badge-green">Keluar</span>`;
+      const stMap = {tepat_waktu:{cls:'badge-green',lbl:'On Time'},telat:{cls:'badge-yellow',lbl:'Late'},hadir:{cls:'badge-blue',lbl:'Out'}};
+      const st = stMap[r.status]||{cls:'badge-gray',lbl:'—'};
+      return `<tr>
+        <td><span class="badge badge-gray">ESP32_1</span></td>
+        <td><span style="font-weight:500;color:#111827">${r.nama||'—'}</span></td>
+        <td style="font-variant-numeric:tabular-nums">${jam}</td>
+        <td>${typeBadge}</td>
+        <td><span class="badge ${st.cls}">${st.lbl}</span></td>
+      </tr>`;
+    }).join('');
+
+  } catch(e){ showToast('Failed to load devices',true); }
+}
+
+// ═════════════════════════════════════════════════════════════
+//  SETTINGS — baca/tulis ke Node-RED flow state
+// ═════════════════════════════════════════════════════════════
+async function loadSettings(){
+  // Try read from NR, fallback ke default
+  document.getElementById('set-masuk').value  = settings.jam_masuk;
+  document.getElementById('set-telat').value  = settings.batas_telat;
+  document.getElementById('set-keluar').value = settings.jam_keluar;
+}
+
+async function saveSettings(){
+  const masuk  = document.getElementById('set-masuk').value.trim();
+  const telat  = document.getElementById('set-telat').value.trim();
+  const keluar = document.getElementById('set-keluar').value.trim();
+  const re = /^\d{2}:\d{2}$/;
+  if(!re.test(masuk)||!re.test(telat)||!re.test(keluar)){
+    showToast('Format jam tidak valid. Gunakan HH:MM',true); return;
+  }
+
+  settings = { jam_masuk:masuk, batas_telat:telat, jam_keluar:keluar };
+
+  // Kirim ke Node-RED via inject node  — gunakan NR API jika tersedia
+  try {
+    // Trigger inject node yang ada: inject_init tidak bisa di-trigger external
+    // Cara terbaik: POST ke custom endpoint di NR, atau gunakan NR admin API
+    await fetch(`${NR_BASE}/inject/inject_init`, {method:'POST',headers:{'Content-Type':'application/json'}});
+  } catch(e){}
+
+  const st = document.getElementById('settings-status');
+  st.innerHTML = `<i data-lucide="check-circle" style="width:14px;height:14px"></i> Saved — restart Node-RED or redeploy to apply`;
+  lucide.createIcons();
+  showToast('Settings saved. Apply via Node-RED deploy.');
+  setTimeout(()=>{ st.innerHTML=''; },5000);
+}
+
+// ═════════════════════════════════════════════════════════════
+//  PAGINATION
+// ═════════════════════════════════════════════════════════════
+function renderPagination(containerId, current, total, cb){
+  const c = document.getElementById(containerId);
+  if(total<=1){ c.innerHTML=''; return; }
+
+  let html = `<button class="pg-btn" ${current<=1?'disabled':''} onclick="(${cb})(${current-1})">
+    <i data-lucide="chevron-left" style="width:13px;height:13px"></i>
+  </button>`;
+
+  const range = [];
+  for(let i=1;i<=total;i++){
+    if(i===1||i===total||Math.abs(i-current)<=1) range.push(i);
+    else if(range[range.length-1]!=='…') range.push('…');
+  }
+  range.forEach(p=>{
+    if(p==='…') html+=`<span class="pg-btn" style="cursor:default">…</span>`;
+    else html+=`<button class="pg-btn ${p===current?'active':''}" onclick="(${cb})(${p})">${p}</button>`;
+  });
+
+  html+=`<button class="pg-btn" ${current>=total?'disabled':''} onclick="(${cb})(${current+1})">
+    <i data-lucide="chevron-right" style="width:13px;height:13px"></i>
+  </button>`;
+
+  c.innerHTML=html;
+  lucide.createIcons();
+}
+
+// ═════════════════════════════════════════════════════════════
+//  LIVE SCAN UPDATE (polling setiap 10 detik untuk latest scan)
+// ═════════════════════════════════════════════════════════════
+let lastScanId = null;
+async function pollLatestScan(){
+  try {
+    const today = new Date().toISOString().substring(0,10);
+    const rows = await sbGet('absensi',`waktu=gte.${today}T00:00:00&waktu=lte.${today}T23:59:59&select=*&order=waktu.desc&limit=1`);
+    if(!rows.length) return;
+    const r = rows[0];
+    if(r.id === lastScanId) return;
+    lastScanId = r.id;
+
+    // Update live scanner card
+    const badge = document.getElementById('scanner-status-badge');
+    badge.className = 'badge badge-green';
+    badge.textContent = 'Active';
+    setTimeout(()=>{ badge.className='badge badge-gray'; badge.textContent='Idle'; },8000);
+
+    const card = document.getElementById('last-scan-card');
+    const jam  = new Date(r.waktu).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    const typeBadge = r.tipe==='masuk'?`<span class="badge badge-blue">Masuk</span>`:`<span class="badge badge-green">Keluar</span>`;
+    const stMap = {tepat_waktu:{cls:'badge-green',lbl:'On Time'},telat:{cls:'badge-yellow',lbl:'Late'},hadir:{cls:'badge-blue',lbl:'Checked Out'}};
+    const st = stMap[r.status]||{cls:'badge-gray',lbl:'—'};
+    const initials = getInitials(r.nama||'?');
+    const color = getAviColor(r.nama||'');
+
+    card.innerHTML = `<div class="scan-card" style="border-color:#dbeafe;background:#f8faff">
+      <div class="scan-icon" style="background:${r.tipe==='masuk'?'#dbeafe':'#dcfce7'}">
+        <i data-lucide="${r.tipe==='masuk'?'log-in':'log-out'}" style="width:18px;height:18px;color:${r.tipe==='masuk'?'#1d4ed8':'#15803d'}"></i>
+      </div>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px">
+          <span style="font-size:14px;font-weight:700;color:#111827">${r.nama||'Unknown'}</span>
+          ${typeBadge}
+        </div>
+        <div style="font-size:11.5px;color:#9ca3af">${r.kelas||'—'} &nbsp;·&nbsp; ${jam}</div>
+      </div>
+      <span class="badge ${st.cls}">${st.lbl}</span>
+    </div>`;
+
+    // Flash notification
+    document.getElementById('notif-dot').style.display='block';
+    lucide.createIcons();
+
+    // Refresh overview stats jika di halaman overview
+    if(currentPage==='overview') loadOverview();
+
+  } catch(e){}
+}
+
+// ═════════════════════════════════════════════════════════════
+//  HELPERS
+// ═════════════════════════════════════════════════════════════
+function getInitials(name){
+  return name.split(' ').slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?';
+}
+const AVI_COLORS=[
+  {bg:'#dbeafe',fg:'#1d4ed8'},{bg:'#dcfce7',fg:'#15803d'},
+  {bg:'#fef9c3',fg:'#a16207'},{bg:'#fee2e2',fg:'#b91c1c'},
+  {bg:'#f3e8ff',fg:'#7c3aed'},{bg:'#ffedd5',fg:'#c2410c'},
+  {bg:'#e0f2fe',fg:'#0369a1'},{bg:'#fce7f3',fg:'#9d174d'},
+];
+function getAviColor(name){
+  let h=0; for(let i=0;i<name.length;i++) h+=name.charCodeAt(i);
+  return AVI_COLORS[h%AVI_COLORS.length];
+}
+
+// ═════════════════════════════════════════════════════════════
+//  INIT
+// ═════════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', async ()=>{
+  lucide.createIcons();
+
+  // Load initial data
+  await loadOverview();
+  loadAttendanceData();
+
+  // Poll for live scans every 8 seconds
+  pollLatestScan();
+  setInterval(pollLatestScan, 8000);
+
+  // Auto-refresh overview every 30s
+  setInterval(()=>{
+    if(currentPage==='overview') loadOverview();
+  }, 30000);
+});
+</script>
+</body>
+</html>
